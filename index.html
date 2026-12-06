@@ -2,14 +2,16 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#100f0c">
-<meta name="description" content="Hamster Empire — tanga yig‘ish, kartalarni rivojlantirish va imperiya qurish o‘yini.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hamster Empire">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Hamster Empire</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -42,7 +44,7 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
   height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px;
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-top:10px;padding-bottom:10px;
+  padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
 }
 
 /* header */
@@ -209,8 +211,12 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 .spark{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff7b0,#ffc72c 60%,#d58a05)}
 
 .stage{position:relative}
-.gold{position:absolute;z-index:5;width:64px;height:64px;border:0;background:none;padding:0;color:#ffc83d;animation:pulse 1s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,200,60,.9))}
-.gold svg{width:100%;height:100%}
+.seg.s4 button{font-size:12px;padding:9px 2px}
+.whwrap{display:grid;place-items:center}
+.wh{width:min(78vw,290px);height:auto;display:block;overflow:visible}
+.wres{font-family:var(--f-disp);font-size:24px;color:var(--gold);text-align:center;min-height:30px}
+.gcoin{position:absolute;z-index:5;width:64px;height:64px;border:0;background:none;padding:0;color:#ffc83d;animation:pulse 1s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,200,60,.9))}
+.gcoin svg{width:100%;height:100%}
 .combo{display:grid;gap:10px}
 .cslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cslot{background:var(--s2);border:1px dashed #6b5316;border-radius:14px;padding:10px 4px;display:grid;justify-items:center;gap:4px;text-align:center;font-size:11px;font-weight:800;min-height:84px;align-content:center}
@@ -244,7 +250,7 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 @keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @keyframes drop{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){
-  .ring::before,.hs,.eyes,.sheet,.toast,.gold,.cel-in,.hamster.dance{animation:none}
+  .ring::before,.hs,.eyes,.sheet,.toast,.gcoin,.cel-in,.hamster.dance{animation:none}
   .tilt{transition:none}
 }
 @media (max-width:360px){
@@ -252,6 +258,8 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 }
 </style>
 
+</head>
+<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <radialGradient id="gCoin" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffc72c"/><stop offset="1" stop-color="#d58a05"/></radialGradient>
@@ -476,7 +484,8 @@ var DAILY=[
 {id:'d4',t:"Bugun 10 000 tanga top",g:10000,r:5000,c:function(){return S.dEarned}},
 {id:'d5',t:"Turbo ishga tushir",g:1,r:3000,c:function(){return S.dTurbo}},
 {id:'d6',t:"2 ta kartani yangila",g:2,r:5000,c:function(){return S.dCards}},
-{id:'d7',t:"Kunlik kombo topish",g:1,r:10000,c:function(){return S.combo&&S.combo.done?1:0}}
+{id:'d7',t:"Kunlik kombo topish",g:1,r:10000,c:function(){return S.combo&&S.combo.done?1:0}},
+{id:'d8',t:"Omad g'ildiragini aylantir",g:1,r:4000,c:function(){return S.dWheel?1:0}}
 ];
 var PERM=[
 {id:'p1',t:"1 000 marta bos",g:1000,r:10000,c:function(){return S.taps}},
@@ -501,7 +510,10 @@ var ACH=[
 {id:'a11',n:"Doimiy o'yinchi",d:"7 kunlik ketma-ketlik",g:7,c:function(){return S.bestStreak}},
 {id:'a12',n:"Do'stlar davrasi",d:"5 ta do'st qo'sh",g:5,c:function(){return S.friends.length}},
 {id:'a13',n:"Katta xaridor",d:"Jami 100 000 tanga sarfla",g:100000,c:function(){return S.spent}},
-{id:'a14',n:"Energiya ombori",d:"Energiya sig'imini 10-darajaga ko'tar",g:10,c:function(){return S.up.cap}}
+{id:'a14',n:"Energiya ombori",d:"Energiya sig'imini 10-darajaga ko'tar",g:10,c:function(){return S.up.cap}},
+{id:'a15',n:"Qayta tug'ilgan",d:"Imperiyani qayta tug'ilishga olib bor",g:1,c:function(){return S.prestige}},
+{id:'a16',n:"Omadli",d:"G'ildirakni 5 marta aylantir",g:5,c:function(){return S.spins}},
+{id:'a17',n:"Maxfiy kod",d:"Promokodni faollashtir",g:1,c:function(){return Object.keys(S.codes).length}}
 ];
 
 /* ---------- state ---------- */
@@ -509,7 +521,7 @@ function pad(n){return (n<10?'0':'')+n}
 function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function def(){return {v:1,name:'Hamster',coins:0,total:0,spent:0,energy:1000,
   up:{tap:0,pass:0,cap:0,regen:0,mult:0,off:0},cards:{},taps:0,startedAt:Date.now(),lastSeen:Date.now(),playSec:0,
-  day:todayKey(),dTaps:0,dUpg:0,dEarned:0,dTurbo:0,dFull:0,dCards:0,turboCount:0,dMini:0,claimed:{},eq:{hat:'',face:'',neck:'',back:''},owned:{},combo:null,cd:{},music:false,tut:0,eqInit:0,
+  day:todayKey(),dTaps:0,dUpg:0,dEarned:0,dTurbo:0,dFull:0,dCards:0,turboCount:0,dMini:0,claimed:{},eq:{hat:'',face:'',neck:'',back:''},owned:{},combo:null,cd:{},music:false,tut:0,eqInit:0,prestige:0,runStart:0,tickets:1,dWheel:0,spins:0,codes:{},
   streak:0,bestStreak:0,lastLogin:'',loginPending:false,rankClaimed:{0:true},rankSeen:-1,
   friends:[],ach:{},sound:true,vib:true,turboUntil:0,ref:Math.random().toString(36).slice(2,8).toUpperCase()}}
 function load(){
@@ -520,7 +532,7 @@ function load(){
     var o=JSON.parse(raw),s=Object.assign(d,o);
     s.up=Object.assign(def().up,o.up||{});
     s.cards=o.cards||{};s.claimed=o.claimed||{};s.ach=o.ach||{};s.friends=o.friends||[];
-    s.eq=Object.assign({hat:'',face:'',neck:'',back:''},o.eq||{});s.owned=o.owned||{};s.cd=o.cd||{};s.combo=o.combo||null;
+    s.eq=Object.assign({hat:'',face:'',neck:'',back:''},o.eq||{});s.owned=o.owned||{};s.cd=o.cd||{};s.combo=o.combo||null;s.codes=o.codes||{};
     s.rankClaimed=Object.assign({0:true},o.rankClaimed||{});
     return s;
   }catch(e){return d}
@@ -531,7 +543,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---------- formulas ---------- */
 function tapBase(){return 1+S.up.tap}
-function mult(){return 1+0.1*S.up.mult}
+function mult(){return 1+0.1*S.up.mult+0.25*S.prestige}
 function turboOn(){return Date.now()<S.turboUntil}
 function tapVal(){return Math.max(1,Math.round(tapBase()*mult()*(turboOn()?5:1)))}
 function maxE(){return 1000+500*S.up.cap}
@@ -543,7 +555,7 @@ function cardPrice(c,l){return Math.round(c.p*Math.pow(1.42,l))}
 function shopPrice(s,l){return Math.round(s.b*Math.pow(s.g,l))}
 function rankIdx(){var r=0;for(var i=0;i<RANKS.length;i++){if(S.total>=RANKS[i][1])r=i}return r}
 function unmet(c){var m=[];(c.q||[]).forEach(function(q){if((S.cards[q[0]]||0)<q[1])m.push(CBY[q[0]].n+" "+q[1]+"-daraja")});return m}
-function airPoints(){return Math.floor(S.total/10000)+150*Object.keys(S.ach).length+40*S.friends.length+5*cardLv()}
+function airPoints(){return Math.floor(S.total/10000)+150*Object.keys(S.ach).length+40*S.friends.length+5*cardLv()+500*S.prestige}
 
 /* ---------- formatting ---------- */
 function fmt(n){return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
@@ -596,7 +608,7 @@ function musicSync(){
 function buzz(ms){if(S.vib){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}}
 
 /* ---------- ui state ---------- */
-var ui={tab:'exchange',mine:'cards',cat:'mk',atab:'ach',queue:[],re:null,ready:false,gold:null,nextGold:Date.now()+25000,cdN:-1,cdId:null,mg:null,hT:0};
+var ui={tab:'exchange',mine:'cards',cat:'mk',atab:'ach',queue:[],re:null,ready:false,gold:null,nextGold:Date.now()+25000,cdN:-1,cdId:null,mg:null,hT:0,wheelRot:0,wspin:false,badN:0,lockUntil:0};
 var el={};
 function drawHamster(){
   var r=rankIdx();
@@ -694,7 +706,7 @@ function buyCard(id){
   var cb=S.combo;
   if(cb&&!cb.done&&cb.ids.indexOf(id)>-1&&cb.got.indexOf(id)<0){
     cb.got.push(id);
-    if(cb.got.length>=3){cb.done=true;gain(50000);sfx.claim();toast("Kombo topildi: +50 000 tanga",'gold')}
+    if(cb.got.length>=3){cb.done=true;gain(50000);S.tickets++;sfx.claim();toast("Kombo topildi: +50 000 tanga va 1 bilet",'gold')}
     else toast("Kombo kartasi topildi ("+cb.got.length+"/3)",'gold');
   }
   sfx.buy();buzz(15);toast(c.n+" — "+(l+1)+"-daraja",'ok');
@@ -813,7 +825,7 @@ function renderFriends(){
   setScreen('friends',h);
 }
 function claimable(){
-  var n=S.loginPending?1:0;
+  var n=(S.loginPending?1:0)+(S.dWheel?0:1);
   DAILY.concat(PERM).forEach(function(m){if(!S.claimed[m.id]&&m.c()>=m.g)n++});
   return n;
 }
@@ -828,6 +840,8 @@ function renderEarn(){
   h+='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Kunlik bonus</div><span class="lvl">'+ico('flame',12)+' '+S.streak+' kun</span></div><div class="days">'+
     LOGIN.map(function(r,i){var st=i<cur?'done':(i===cur?(S.loginPending?'now':'done'):'next');return '<div class="day '+st+'"><small>'+(i+1)+'-kun</small><b>'+fmtC(r)+'</b>'+(st==='done'?ico('check',16):coinI(16))+'</div>'}).join('')+'</div>'+
     '<button class="btn '+(S.loginPending?'':'ghost')+'" data-act="claimLogin" '+(S.loginPending?'':'disabled')+'>'+(S.loginPending?'Bonusni olish: +'+fmt(LOGIN[cur]):'Bugungi bonus olingan')+'</button></div>';
+  h+='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Omad g\'ildiragi</div><span class="lvl">'+ico('star',12)+' '+S.tickets+' bilet</span></div><div class="note">Kuniga 1 bepul aylantirish. Qo\'shimcha aylantirish uchun bilet kerak: kombo, promokod va qayta tug\'ilish bilet beradi.</div><button class="btn" data-act="wheel">'+(S.dWheel?'Aylantirish ('+S.tickets+' bilet)':'Bepul aylantirish')+'</button></div>';
+  h+='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Promokod</div></div><div class="note">Kodingiz bormi? Kiriting va sovg\'a oling.</div><button class="btn ghost" data-act="promo">Kod kiritish</button></div>';
   h+='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Tezkor tanga</div><span class="lvl">Kuniga 1 marta</span></div><div class="note">20 soniyalik mini o\'yin: tangalarni tez bos, bombalardan qoch.</div><button class="btn '+(S.dMini?'ghost':'')+'" data-act="mini">'+(S.dMini?'Bugun o\'ynalgan':'O\'ynash')+'</button></div>';
   h+='<div class="h2">Kunlik vazifalar</div><div class="list">'+DAILY.map(mrow).join('')+'</div>';
   h+='<div class="h2">Doimiy vazifalar</div><div class="list">'+PERM.map(mrow).join('')+'</div>';
@@ -836,17 +850,19 @@ function renderEarn(){
 function renderAirdrop(){
   var gotN=Object.keys(S.ach).length;
   var h='<div class="box" style="display:grid;gap:6px;text-align:center"><div class="note">Airdrop ballaringiz (demo)</div><div class="big js-air">'+fmt(airPoints())+'</div><div class="note">Ballar o\'yin faoliyatidan hisoblanadi. Bu demo ballar, haqiqiy token emas.</div></div>';
-  h+='<div class="seg"><button data-act="atab" data-v="ach" class="'+(ui.atab==='ach'?'on':'')+'">Yutuqlar</button><button data-act="atab" data-v="stat" class="'+(ui.atab==='stat'?'on':'')+'">Statistika</button><button data-act="atab" data-v="pts" class="'+(ui.atab==='pts'?'on':'')+'">Ballar</button></div>';
+  h+='<div class="seg s4"><button data-act="atab" data-v="ach" class="'+(ui.atab==='ach'?'on':'')+'">Yutuqlar</button><button data-act="atab" data-v="emp" class="'+(ui.atab==='emp'?'on':'')+'">Imperiya</button><button data-act="atab" data-v="stat" class="'+(ui.atab==='stat'?'on':'')+'">Statistika</button><button data-act="atab" data-v="pts" class="'+(ui.atab==='pts'?'on':'')+'">Ballar</button></div>';
   if(ui.atab==='ach'){
     h+='<div class="note">Ochilgan: '+gotN+' / '+ACH.length+'. Har bir yutuq +150 ball beradi.</div><div class="list">'+ACH.map(function(a){
       var got=!!S.ach[a.id],cur=Math.min(a.c(),a.g);
       return '<div class="ach '+(got?'got':'')+'"><div class="ai">'+ico(got?'trophy':'lock',22)+'</div><div class="at"><b>'+a.n+'</b><small>'+a.d+'</small>'+(got?'':'<div class="bar" style="height:7px"><i style="width:'+(cur/a.g*100)+'%"></i></div>')+'</div></div>';
     }).join('')+'</div>';
+  }else if(ui.atab==='emp'){
+    h+=empireHTML();
   }else if(ui.atab==='stat'){
-    var rows=[["Jami topilgan",fmt(S.total)],["Hozirgi balans",fmt(S.coins)],["Sarflangan",fmt(S.spent)],["Bosishlar soni",fmt(S.taps)],["Bosish uchun",'+'+fmt(tapVal())],["Soatiga daromad",'+'+fmt(perHour())],["Energiya sig'imi",fmt(maxE())],["Tiklanish",regen()+' / soniya'],["Kartalar",ownedN()+' / '+CARDS.length],["Kartalar darajasi",cardLv()],["Do'kon darajasi",shopLv()],["Daraja",RANKS[rankIdx()][0]],["Joriy ketma-ketlik",S.streak+' kun'],["Eng yaxshi ketma-ketlik",S.bestStreak+' kun'],["Do'stlar",S.friends.length],["O'yin vaqti",fmtDur(S.playSec)],["Boshlangan sana",new Date(S.startedAt).toLocaleDateString()]];
+    var rows=[["Jami topilgan",fmt(S.total)],["Hozirgi balans",fmt(S.coins)],["Sarflangan",fmt(S.spent)],["Bosishlar soni",fmt(S.taps)],["Bosish uchun",'+'+fmt(tapVal())],["Soatiga daromad",'+'+fmt(perHour())],["Energiya sig'imi",fmt(maxE())],["Tiklanish",regen()+' / soniya'],["Kartalar",ownedN()+' / '+CARDS.length],["Kartalar darajasi",cardLv()],["Do'kon darajasi",shopLv()],["Daraja",RANKS[rankIdx()][0]],["Joriy ketma-ketlik",S.streak+' kun'],["Eng yaxshi ketma-ketlik",S.bestStreak+' kun'],["Do'stlar",S.friends.length],["Qayta tug'ilish",S.prestige+' marta'],["G'ildirak aylanishi",S.spins],["Omad biletlari",S.tickets],["O'yin vaqti",fmtDur(S.playSec)],["Boshlangan sana",new Date(S.startedAt).toLocaleDateString()]];
     h+='<div class="box">'+rows.map(function(r){return '<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join('')+'</div>';
   }else{
-    var rows2=[["Jami tangadan (har 10 000 uchun 1)",Math.floor(S.total/10000)],["Yutuqlardan",150*gotN],["Do'stlardan",40*S.friends.length],["Kartalar darajasidan",5*cardLv()]];
+    var rows2=[["Jami tangadan (har 10 000 uchun 1)",Math.floor(S.total/10000)],["Yutuqlardan",150*gotN],["Do'stlardan",40*S.friends.length],["Kartalar darajasidan",5*cardLv()],["Qayta tug'ilishdan",500*S.prestige]];
     h+='<div class="box">'+rows2.map(function(r){return '<div class="row"><span>'+r[0]+'</span><b>'+fmt(r[1])+'</b></div>'}).join('')+'<div class="row"><span style="color:var(--text)">Jami</span><b style="color:var(--gold)">'+fmt(airPoints())+'</b></div></div>';
   }
   setScreen('airdrop',h);
@@ -970,7 +986,7 @@ function spawnGold(){
   var st=$('.stage');if(!st)return;
   var chest=Math.random()<.3;
   var b=document.createElement('button');
-  b.className='gold';b.dataset.act='gold';b.dataset.k=chest?'chest':'coin';
+  b.className='gcoin';b.dataset.act='gold';b.dataset.k=chest?'chest':'coin';
   b.setAttribute('aria-label',chest?'Sandiq':'Oltin tanga');
   b.style.left=(8+Math.random()*68)+'%';b.style.top=(6+Math.random()*68)+'%';
   b.innerHTML=chest?ico('gift',64):coinI(64);
@@ -1047,9 +1063,9 @@ function endMini(){
   openModal('<div class="center"><div class="bigico">'+ico('trophy',38)+'</div><h3>Natija: '+g.score+' ball</h3><div class="rew">'+coinI(34)+'+'+fmt(rew)+'</div><button class="btn" data-act="close">Zo\'r</button></div>',null);
   sfx.claim();render();
 }
-function celebrate(name){
+function celebrate(name,title){
   var o=document.createElement('div');o.className='cel';
-  o.innerHTML='<div class="cel-in"><div class="cel-t">YANGI DARAJA!</div><div class="cel-s">'+name+'</div><div class="note">Mukofotni daraja nomini bosib oling</div></div>';
+  o.innerHTML='<div class="cel-in"><div class="cel-t">'+(title||'YANGI DARAJA!')+'</div><div class="cel-s">'+name+'</div>'+(title?'':'<div class="note">Mukofotni daraja nomini bosib oling</div>')+'</div>';
   var cols=['#ffc83d','#ff7a2a','#63d99a','#6aa8ff','#a98bff','#ff6b78'];
   if(!RM)for(var i=0;i<48;i++){
     var c=document.createElement('i');c.className='conf';c.style.left=(Math.random()*100)+'%';c.style.background=cols[i%cols.length];
@@ -1068,6 +1084,127 @@ function tutSheet(n){
   openModal('<div class="center"><div class="bigico">'+ico(t[0],38)+'</div><h3>'+t[1]+'</h3><p>'+t[2]+'</p><div class="note">'+(n+1)+' / '+TUT.length+'</div><button class="btn" data-act="tut" data-n="'+(n+1)+'">'+(n+1>=TUT.length?'Boshlash':'Keyingisi')+'</button></div>',null);
 }
 
+/* ---------- wheel, promo codes, rebirth ---------- */
+var WHEEL=[
+{n:"Tanga",w:24,k:'c',m:.5,min:2000},{n:"Tanga+",w:18,k:'c',m:1,min:5000},{n:"Energiya",w:14,k:'e'},{n:"Turbo",w:10,k:'t'},
+{n:"Katta",w:14,k:'c',m:2,min:12000},{n:"Bilet",w:12,k:'k'},{n:"Mega",w:6,k:'c',m:5,min:40000},{n:"JEKPOT",w:2,k:'c',m:15,min:150000}
+];
+function wheelSVG(){
+  var cols=['#ff9a1f','#3fa9ff','#a07bff','#3fd49a'];
+  var s='<svg viewBox="0 -14 300 314" class="wh" aria-hidden="true"><g id="wheelG" style="transform-origin:150px 150px;transform:rotate('+ui.wheelRot+'deg)">';
+  for(var i=0;i<8;i++){
+    var a0=i*45*Math.PI/180,a1=(i+1)*45*Math.PI/180,r=140;
+    var x0=150+r*Math.sin(a0),y0=150-r*Math.cos(a0),x1=150+r*Math.sin(a1),y1=150-r*Math.cos(a1);
+    s+='<path d="M150 150L'+x0.toFixed(1)+' '+y0.toFixed(1)+'A140 140 0 0 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+'Z" fill="'+cols[i%4]+'" stroke="#1a1813" stroke-width="3"/>';
+    s+='<text x="150" y="56" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#1a1100" transform="rotate('+(i*45+22.5)+' 150 150)">'+WHEEL[i].n+'</text>';
+  }
+  s+='<circle cx="150" cy="150" r="22" fill="#1a1813" stroke="#ffc83d" stroke-width="4"/></g><path d="M150 24L137 -10L163 -10Z" fill="#ff4d6d" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
+  return s;
+}
+function wheelSheet(res){
+  var free=!S.dWheel,can=free||S.tickets>0;
+  var h='<div class="shead"><h3>Omad g\'ildiragi</h3>'+closeBtn()+'</div><div class="whwrap">'+wheelSVG()+'</div>';
+  h+='<div class="wres" id="wres">'+(res||'')+'</div>';
+  h+='<button class="btn" id="spinBtn" data-act="spin" '+(can?'':'disabled')+'>'+(free?'Bepul aylantirish':can?'Aylantirish (1 bilet)':'Bilet yo\'q')+'</button>';
+  h+='<div class="note">Biletlar: '+S.tickets+'. Bepul aylantirish har kuni yangilanadi.</div>';
+  openModal(h,null);
+}
+function doSpin(){
+  if(ui.wspin)return;
+  var free=!S.dWheel;
+  if(!free&&S.tickets<1){sfx.err();toast("Bilet yo'q",'bad');return}
+  if(free)S.dWheel=1;else S.tickets--;
+  S.spins++;
+  var r=Math.random()*100,idx=0,acc=0;
+  for(var i=0;i<WHEEL.length;i++){acc+=WHEEL[i].w;if(r<acc){idx=i;break}}
+  var p=WHEEL[idx],txt='';
+  if(p.k==='c'){var amt=Math.round(Math.max(p.min,perHour()*p.m));gain(amt);S.dEarned+=amt;txt='+'+fmt(amt)+' tanga'}
+  else if(p.k==='e'){S.energy=maxE();txt="Energiya to'ldi"}
+  else if(p.k==='t'){S.turboUntil=Math.max(Date.now(),S.turboUntil)+30000;txt='Turbo 30 soniya'}
+  else{S.tickets++;txt='+1 bilet'}
+  ui.wspin=true;
+  var g=document.getElementById('wheelG'),sb=document.getElementById('spinBtn');
+  var base=ui.wheelRot-(ui.wheelRot%360);
+  ui.wheelRot=base+360*5+(360-(idx*45+22.5));
+  if(sb)sb.disabled=true;
+  if(g){g.style.transition='transform '+(RM?.5:3.6)+'s cubic-bezier(.12,.6,.1,1)';g.getBoundingClientRect();g.style.transform='rotate('+ui.wheelRot+'deg)'}
+  var iv=setInterval(function(){sfx.click()},170);
+  setTimeout(function(){
+    clearInterval(iv);ui.wspin=false;
+    sfx.claim();buzz(30);toast("G'ildirak: "+p.n+" ("+txt+")",'gold');
+    if(modalOpen()&&document.getElementById('wheelG'))wheelSheet(p.n+': '+txt);
+    render();
+  },RM?600:3700);
+}
+var PROMOS=[
+{h:'2812602218',c:25000},
+{h:'994485221',c:50000,k:1},
+{h:'740336395',c:75000,t:60},
+{h:'431305823',c:10000,o:'top'},
+{h:'759076579',k:5},
+{h:'3599502368',t:120,e:1},
+{h:'2042768278',c:100000},
+{h:'1321643630',c:200000,k:3,o:'party'},
+{h:'932268195',c:150000,k:2}
+];
+function promoSheet(){
+  var h='<div class="shead"><h3>Promokod</h3>'+closeBtn()+'</div><div class="note">Kodni kiriting va mukofotni oling. Har bir kod bir marta ishlaydi.</div>';
+  h+='<input class="field" id="promoIn" maxlength="24" placeholder="KODNI YOZING" autocomplete="off" autocapitalize="characters" spellcheck="false">';
+  h+='<button class="btn" data-act="redeem">Faollashtirish</button><div class="box note" id="promoRes" style="display:none"></div>';
+  h+='<div class="note">Faollashtirilgan kodlar: '+Object.keys(S.codes).length+'</div>';
+  openModal(h,null);
+}
+function promoMsg(t,ok){
+  var e=document.getElementById('promoRes');if(!e)return;
+  e.style.display='block';e.style.color=ok?'var(--green)':'var(--red)';e.textContent=t;
+}
+function redeem(){
+  var inp=document.getElementById('promoIn');if(!inp)return;
+  var code=inp.value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!code){promoMsg("Kodni kiriting",false);return}
+  var now=Date.now();
+  if(now<ui.lockUntil){sfx.err();promoMsg("Juda ko'p xato urinish. "+Math.ceil((ui.lockUntil-now)/1000)+" soniya kuting.",false);return}
+  var hh=String(hashStr('he:'+code)),p=null;
+  PROMOS.forEach(function(x){if(x.h===hh)p=x});
+  if(!p){
+    ui.badN++;if(ui.badN>=5){ui.badN=0;ui.lockUntil=now+30000}
+    sfx.err();promoMsg("Kod noto'g'ri",false);return;
+  }
+  if(S.codes[hh]){sfx.err();promoMsg("Bu kod allaqachon ishlatilgan",false);return}
+  S.codes[hh]=1;ui.badN=0;
+  var parts=[];
+  if(p.c){gain(p.c);S.dEarned+=p.c;parts.push('+'+fmt(p.c)+' tanga')}
+  if(p.k){S.tickets+=p.k;parts.push('+'+p.k+' bilet')}
+  if(p.t){S.turboUntil=Math.max(now,S.turboUntil)+p.t*1000;parts.push('Turbo '+p.t+' soniya')}
+  if(p.e){S.energy=maxE();parts.push("energiya to'ldi")}
+  if(p.o){S.owned[p.o]=true;OUTFITS.forEach(function(o){if(o.id===p.o)parts.push('kiyim: '+o.n)})}
+  sfx.claim();buzz(30);inp.value='';
+  promoMsg('Mukofot: '+parts.join(', '),true);
+  toast('Promokod faollashtirildi','gold');
+  render();
+}
+var rbArm=0;
+function rbNeed(){return 3000000*(S.prestige+1)}
+function empireHTML(){
+  var need=rbNeed(),run=Math.max(0,S.total-S.runStart),can=run>=need;
+  var h='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Qayta tug\'ilish</div><span class="lvl">'+S.prestige+' marta</span></div>';
+  h+='<div class="note">Imperiyani noldan boshlang: tangalar, kartalar va yangilanishlar o\'chadi. Evaziga doimiy +25% daromad ko\'paytirgichi va 3 ta omad bileti olasiz. Kiyimlar, yutuqlar, do\'stlar va daraja saqlanadi.</div>';
+  h+='<div class="three"><div><small>Hozir</small><b>x'+mult().toFixed(2)+'</b></div><div><small>Keyingi</small><b>x'+(mult()+0.25).toFixed(2)+'</b></div><div><small>Bu davrda</small><b>'+fmtC(run)+'</b></div></div>';
+  h+='<div class="bar"><i style="width:'+Math.min(100,run/need*100).toFixed(1)+'%"></i></div><div class="note">Kerak: '+fmtC(Math.min(run,need))+' / '+fmtC(need)+' tanga topish</div>';
+  h+='<button class="btn '+(can?'danger':'ghost')+'" data-act="rebirth" '+(can?'':'disabled')+'>'+(rbArm?'Ishonchingiz komilmi? Qayta bosing':'Qayta tug\'ilish')+'</button></div>';
+  return h;
+}
+function doRebirth(){
+  rbArm=0;
+  if(S.total-S.runStart<rbNeed())return;
+  S.prestige++;S.runStart=S.total;
+  S.coins=0;S.energy=1000;S.up=def().up;S.cards={};S.cd={};S.turboUntil=0;S.tickets+=3;
+  shown=0;
+  sfx.rank();buzz(50);toast("Qayta tug'ilish! Ko'paytirgich x"+mult().toFixed(2),'gold');
+  celebrate("Yangi imperiya","QAYTA TUG'ILISH!");
+  save();render();
+}
+
 /* ---------- game loop ---------- */
 function newLogin(t){
   if(S.lastLogin===t)return;
@@ -1079,7 +1216,7 @@ function newLogin(t){
 function dayCheck(){
   var t=todayKey();
   if(S.day===t)return;
-  S.day=t;S.dTaps=S.dUpg=S.dEarned=S.dTurbo=S.dFull=S.dCards=0;S.dMini=0;ensureCombo();
+  S.day=t;S.dTaps=S.dUpg=S.dEarned=S.dTurbo=S.dFull=S.dCards=0;S.dMini=0;S.dWheel=0;ensureCombo();
   Object.keys(S.claimed).forEach(function(k){if(k.charAt(0)==='d')delete S.claimed[k]});
   newLogin(t);
   if(ui.ready&&S.loginPending){pushModal(loginSheet);render()}
@@ -1197,6 +1334,14 @@ function act(a,d,b){
       if(rm>0&&spend(Math.ceil(rm/1000)*25)){delete S.cd[d.id];sfx.buy();toast("Karta tayyor",'ok');render();refreshModal()}
       break;
     case 'mini':miniSheet();break;
+    case 'wheel':wheelSheet();break;
+    case 'spin':doSpin();break;
+    case 'promo':promoSheet();break;
+    case 'redeem':redeem();break;
+    case 'rebirth':
+      if(!rbArm){rbArm=1;render();setTimeout(function(){if(rbArm){rbArm=0;if(ui.tab==='airdrop')render()}},4000)}
+      else doRebirth();
+      break;
     case 'ministart':startMini();break;
     case 'mgtap':mgTap(+d.i);break;
     case 'tut':tutSheet(+d.n);break;
@@ -1216,7 +1361,10 @@ function bind(){
     act(b.dataset.act,b.dataset,b);
   });
   el.modal.addEventListener('click',function(e){if(e.target===el.modal)closeModal()});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modalOpen())closeModal()});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&modalOpen())closeModal();
+    if(e.key==='Enter'&&e.target&&e.target.id==='promoIn')redeem();
+  });
   document.addEventListener('input',function(e){
     if(e.target.id==='nameIn'){S.name=(e.target.value.trim().slice(0,14))||'Hamster'}
   });
@@ -1268,15 +1416,10 @@ init();
 })();
 </script>
 
-
-<body>
-
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function (err) {
-      console.warn('Service worker registration failed:', err);
-    });
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
   });
 }
 </script>

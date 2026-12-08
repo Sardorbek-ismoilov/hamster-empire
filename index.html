@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>Hamster Empire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +24,7 @@
   --text:#f6f0e4; --mute:#a39a8b;
   --gold:#ffc83d; --amber:#ff9a1f; --ember:#ff5a2a;
   --green:#63d99a; --blue:#6aa8ff; --violet:#a98bff; --red:#ff6b78;
+  --glow:#2b1e08; --evc:#ffc83d; --rc1:#5b5bff; --rc2:#a98bff; --rc3:#ffc83d; --rc4:#ff7a2a; --ri1:#2d3370; --ri2:#14173a; --rg:rgba(110,100,255,.28);
   --f-disp:"Lilita One","Baloo 2",system-ui,sans-serif;
   --f-body:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:dark;
@@ -30,7 +32,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden}
 body{
-  background:radial-gradient(120% 55% at 50% 0%,#2b1e08 0%,rgba(43,30,8,0) 62%),var(--bg);
+  background:radial-gradient(120% 55% at 50% 0%,var(--glow) 0%,transparent 62%),var(--bg);transition:background .6s;
   color:var(--text);font-family:var(--f-body);font-size:14px;
   user-select:none;-webkit-user-select:none;touch-action:manipulation;
 }
@@ -41,7 +43,7 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 .ico,.coin{flex:none;display:block}
 
 #app{
-  height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px;
+  height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1;
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
@@ -79,10 +81,10 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 .bar{height:10px;border-radius:99px;background:var(--s2);overflow:hidden;border:1px solid var(--line)}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#63d99a,#a98bff);transition:width .3s}
 .stage{flex:1;min-height:0;display:grid;place-items:center}
-.ring{--s:max(190px,min(86vw,340px,calc(100dvh - 400px)));width:var(--s);height:var(--s);border-radius:50%;position:relative;touch-action:none;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 70px rgba(110,100,255,.28)}
-.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#5b5bff,#a98bff,#ffc83d,#ff7a2a,#5b5bff);animation:spin 12s linear infinite}
-.ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#2d3370,#14173a 72%);box-shadow:inset 0 0 40px rgba(0,0,0,.65)}
-.ring.turbo{box-shadow:0 0 80px rgba(255,120,40,.55)}
+.ring{--s:max(190px,min(86vw,340px,calc(100dvh - 455px)));width:var(--s);height:var(--s);border-radius:50%;position:relative;touch-action:none;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 70px var(--rg);animation:ringglow 4s ease-in-out infinite}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--rc1),var(--rc2),var(--rc3),var(--rc4),var(--rc1));animation:spin 12s linear infinite}
+.ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 50% 30%,var(--ri1),var(--ri2) 72%);box-shadow:inset 0 0 40px rgba(0,0,0,.65)}
+.ring.turbo{animation:none;box-shadow:0 0 80px rgba(255,120,40,.55)}
 .ring.turbo::before{animation-duration:2s;background:conic-gradient(#ff3b1f,#ffc83d,#fff2a0,#ff7a2a,#ff3b1f)}
 .tilt{width:82%;height:82%;position:relative;z-index:2;transition:transform .25s ease-out;pointer-events:none}
 .hamster{width:100%;height:100%}
@@ -212,6 +214,13 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 
 .stage{position:relative}
 .seg.s4 button{font-size:12px;padding:9px 2px}
+.petslot{position:absolute;left:2px;bottom:2px;width:56px;height:56px;pointer-events:none;z-index:3;animation:bob 2.6s ease-in-out infinite}
+.petslot svg{width:100%;height:100%;display:block}
+.card[disabled]{cursor:default;opacity:.78}
+.memg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mem{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:linear-gradient(160deg,#35290f,#1b160e);color:var(--gold);display:grid;place-items:center;font-family:var(--f-disp);font-size:24px;padding:0;transition:transform .15s}
+.mem.up{background:var(--s2);color:var(--text);transform:scale(1.04)}
+.mem.ok{background:rgba(99,217,154,.12);border-color:var(--green);color:var(--green)}
 .whwrap{display:grid;place-items:center}
 .wh{width:min(78vw,290px);height:auto;display:block;overflow:visible}
 .wres{font-family:var(--f-disp);font-size:24px;color:var(--gold);text-align:center;min-height:30px}
@@ -249,9 +258,62 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
 @keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @keyframes drop{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+
+[hidden]{display:none!important}
+#ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.amb{position:absolute;top:-6vh;border-radius:50%;animation:fall linear infinite;will-change:transform}
+.a-snow{background:radial-gradient(circle,#fff,rgba(255,255,255,.25))}
+.a-petal{border-radius:60% 0 60% 0;background:var(--evc)}
+.a-star{border-radius:0;background:var(--evc);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.a-coin{background:radial-gradient(circle at 35% 30%,#fff3a8,#ffc72c 55%,#d58a05)}
+@keyframes fall{0%{transform:translate3d(0,-6vh,0) rotate(0)}50%{transform:translate3d(var(--dx),55vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--dx)*-.5),112vh,0) rotate(360deg)}}
+@keyframes ringglow{0%,100%{box-shadow:0 0 56px var(--rg)}50%{box-shadow:0 0 96px var(--rg)}}
+@keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shim{to{transform:translateX(100%)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.screen.enter>*{animation:up .4s both cubic-bezier(.2,.7,.2,1)}
+.screen.enter>*:nth-child(2){animation-delay:.04s}.screen.enter>*:nth-child(3){animation-delay:.08s}.screen.enter>*:nth-child(4){animation-delay:.12s}.screen.enter>*:nth-child(5){animation-delay:.16s}.screen.enter>*:nth-child(6){animation-delay:.2s}.screen.enter>*:nth-child(7){animation-delay:.24s}.screen.enter>*:nth-child(8){animation-delay:.28s}
+.btn,.card,.oit,.boost,.iconbtn,.seg button,.chips button,.mem,.evbar{transition:transform .12s ease,filter .15s,background .2s,border-color .2s}
+.btn:active,.card:active,.oit:active,.boost:active,.iconbtn:active,.mem:active,.evbar:active{transform:scale(.96)}
+@media (hover:hover){.btn:hover,.card:hover,.oit:hover,.boost:hover,.evbar:hover{filter:brightness(1.1)}}
+.bar i{position:relative;overflow:hidden}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:shim 2.4s infinite}
+.nav .ico{transition:transform .25s}.nav button.on .ico{transform:translateY(-2px) scale(1.14)}
+#modal.open{animation:fade .2s}
+.sheet.noanim{animation:none}
+.tilt{will-change:transform}
+.rip{position:absolute;width:90px;height:90px;border-radius:50%;border:3px solid var(--evc)}
+.evbar{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:14px;border:1px solid var(--evc);background:linear-gradient(90deg,var(--s2),var(--s1));color:var(--text);text-align:left;position:relative;overflow:hidden}
+.evbar.mega{box-shadow:0 0 18px var(--rg)}
+.evbar.mega::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.14),transparent 70%);transform:translateX(-100%);animation:shim 3.2s infinite}
+.evi{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--evc);color:#1a1100;flex:none}
+.evi.big{width:58px;height:58px;border-radius:18px}
+.evt{flex:1;min-width:0;display:grid}
+.evt b{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evt small{color:var(--mute);font-weight:700;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evgo{color:var(--evc);font-size:22px;font-weight:800}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--ember);color:#fff;font:800 11px var(--f-body)}
+.evchips{display:flex;flex-wrap:wrap;gap:6px}
+.evchips span,.evchips button{border:1px solid var(--line);background:var(--s2);color:var(--text);font:800 12px var(--f-body);padding:6px 10px;border-radius:99px}
+.evchips button.on{background:var(--evc);color:#1a1100;border-color:transparent}
+.seg.s3 button{font-size:13px;padding:9px 2px}
+.prow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:14px;background:var(--s2);border:1px solid var(--line)}
+.prow.cur{border-color:var(--gold)}.prow.can{border-color:var(--green);background:rgba(99,217,154,.08)}.prow.done{opacity:.55}
+.prow .ln{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:var(--f-disp);background:var(--bg);color:var(--gold)}
+.prow.pp .ln{color:var(--violet)}
+.prow .pt{display:flex;gap:8px;align-items:center;min-width:0;font-weight:800;font-size:13px}
+.prow .pt span{min-width:0}
+.plock{color:var(--mute);display:grid;place-items:center;width:34px}
+.pmini{display:flex;align-items:center;gap:10px}
+.pmi{width:36px;height:36px;border-radius:12px;background:var(--s2);display:grid;place-items:center;flex:none}
+.pmb{flex:1;min-width:0;display:grid;gap:5px}
+.pmt{display:flex;justify-content:space-between;font-size:13px}
+.pmt span{color:var(--mute);font-weight:800}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pgrid .btn{white-space:normal;padding:11px 8px;font-size:14px}
 @media (prefers-reduced-motion:reduce){
-  .ring::before,.hs,.eyes,.sheet,.toast,.gcoin,.cel-in,.hamster.dance{animation:none}
-  .tilt{transition:none}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #ambient{display:none}
 }
 @media (max-width:360px){
   .stat b{font-size:14px}.c-name{font-size:13px}.nav button{font-size:10px}
@@ -265,20 +327,31 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
     <radialGradient id="gCoin" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffc72c"/><stop offset="1" stop-color="#d58a05"/></radialGradient>
     <radialGradient id="hF" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#ffc872"/><stop offset="1" stop-color="#d4721f"/></radialGradient>
     <radialGradient id="hB" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#fff7e6"/><stop offset="1" stop-color="#f1cc98"/></radialGradient>
+    <radialGradient id="hF_white" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9cde0"/></radialGradient>
+    <radialGradient id="hB_white" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eceef8"/></radialGradient>
+    <radialGradient id="hF_grey" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#d9deea"/><stop offset="1" stop-color="#7a8296"/></radialGradient>
+    <radialGradient id="hB_grey" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#f4f6fb"/><stop offset="1" stop-color="#cbd1de"/></radialGradient>
+    <radialGradient id="hF_black" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#6c6c7c"/><stop offset="1" stop-color="#1b1b25"/></radialGradient>
+    <radialGradient id="hB_black" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#a6a6b6"/><stop offset="1" stop-color="#585866"/></radialGradient>
+    <radialGradient id="hF_gold" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#fff3ae"/><stop offset="1" stop-color="#e0a010"/></radialGradient>
+    <radialGradient id="hB_gold" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#fffbe2"/><stop offset="1" stop-color="#ffe083"/></radialGradient>
     <linearGradient id="hK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8283f"/><stop offset="1" stop-color="#7d1226"/></linearGradient>
   </defs>
 </svg>
 
+<div id="ambient" aria-hidden="true"></div>
 <div id="app">
   <header class="hud">
     <div class="ava" id="ava"></div>
     <div class="who"><b id="hName">Hamster</b><span id="hRank">Bronza</span></div>
     <div class="pill"><small>Soatiga</small><span id="hHour">+0</span></div>
+    <button class="iconbtn" data-act="panel" aria-label="Panel" id="panelBtn" hidden></button>
     <button class="iconbtn" data-act="settings" aria-label="Sozlamalar" id="gearBtn"></button>
   </header>
 
   <main id="screens">
     <section id="scr-exchange" class="screen active">
+      <button class="evbar" id="evBar" data-act="event"><span class="evi" id="evIco"></span><span class="evt"><b id="evName"></b><small id="evSub"></small></span><span class="cnt" id="evCnt" hidden></span><span class="evgo">›</span></button>
       <div class="stats">
         <div class="stat o"><small>Bosish uchun</small><b id="sTap"></b></div>
         <div class="stat b"><small>Keyingi daraja</small><b id="sNext"></b></div>
@@ -294,6 +367,7 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
         <div class="ring" id="ring" role="button" aria-label="Hamsterni bos">
           <div class="tilt" id="tilt"><div class="hamster" id="hamster"></div></div>
         </div>
+        <div class="petslot" id="petSlot"></div>
       </div>
       <div class="energy" id="energy">
         <span style="color:var(--amber)" id="eIco"></span>
@@ -323,11 +397,11 @@ input{font-family:inherit;user-select:text;-webkit-user-select:text}
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var tg=window.Telegram&&window.Telegram.WebApp;
-try{ if(tg){tg.ready();tg.expand();} }catch(e){}
+var tg=null;
 
 /* ---------- icons ---------- */
 var IC={
+snow:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
 coin:'<circle cx="12" cy="12" r="9"/><path d="M9 8v8M15 8v8M9 12h6"/>',
 megaphone:'<path d="M4 10v4h3l7 4V6L7 10H4z"/><path d="M17 9a4 4 0 010 6"/>',
 chat:'<path d="M4 5h16v11H9l-5 4z"/>',
@@ -398,7 +472,11 @@ function hamsterSVG(q){q=q||{};
   if(q.hat==='top') s+='<rect x="106" y="14" width="88" height="62" rx="7" fill="#16161c"/><rect x="84" y="68" width="132" height="14" rx="7" fill="#16161c"/><rect x="106" y="54" width="88" height="10" fill="#d8283f"/>';
   if(q.hat==='party') s+='<path d="M150 10 L190 86 L110 86Z" fill="#a98bff" stroke="#5a2bc4" stroke-width="3" stroke-linejoin="round"/><circle cx="150" cy="10" r="9" fill="#ffc83d"/><path d="M126 62 L174 62 M118 76 L182 76" stroke="#fff" stroke-width="4" opacity=".75"/>';
   if(q.hat==='crown') s+='<g transform="translate(150 72)"><path d="M-44 6L-52 -26-27 -8 0 -36 27 -8 52 -26 44 6Z" fill="url(#gCoin)" stroke="#a35f00" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-8" r="5" fill="#ff4d6d"/><circle cx="-27" cy="-1" r="3.5" fill="#6aa8ff"/><circle cx="27" cy="-1" r="3.5" fill="#63d99a"/></g>';
+  if(q.hat==='santa') s+='<path d="M88 98Q96 30 158 26Q214 22 238 76Q214 62 204 74L212 98Q150 84 88 98Z" fill="#d8283f" stroke="#7d1226" stroke-width="3" stroke-linejoin="round"/><rect x="82" y="88" width="136" height="20" rx="10" fill="#fff" stroke="#d4d6e4" stroke-width="2"/><circle cx="238" cy="78" r="11" fill="#fff" stroke="#d4d6e4" stroke-width="2"/>';
+  if(q.neck==='snowscarf') s+='<path d="M96 204Q150 234 204 204L204 224Q150 254 96 224Z" fill="#eaf6ff" stroke="#4a7aa8" stroke-width="3"/><path d="M120 214L120 238M150 220L150 246M180 214L180 238" stroke="#5fb4ff" stroke-width="6"/><path d="M176 232L190 270L168 266Z" fill="#cfe6fa" stroke="#4a7aa8" stroke-width="3" stroke-linejoin="round"/>';
+  if(q.face==='starshades'){var sp=function(cx,cy){var p=[];for(var i=0;i<10;i++){var r=i%2?10:24,a=-Math.PI/2+i*Math.PI/5;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}return p.join(' ')};s+='<polygon points="'+sp(113,129)+'" fill="#ffc83d" stroke="#a35f00" stroke-width="3" stroke-linejoin="round"/><polygon points="'+sp(187,129)+'" fill="#ffc83d" stroke="#a35f00" stroke-width="3" stroke-linejoin="round"/><path d="M135 128H165" stroke="#a35f00" stroke-width="4"/>'}
   s+='</svg>';
+  if(q.skin&&q.skin!=='brown')s=s.replace(/url\(#hF\)/g,'url(#hF_'+q.skin+')').replace(/url\(#hB\)/g,'url(#hB_'+q.skin+')');
   return s;
 }
 
@@ -439,7 +517,8 @@ var OUTFITS=[
 {id:'crown',slot:'hat',n:"Tilla toj",p:0,rank:3},{id:'cap',slot:'hat',n:"Beysbolka",p:20000},{id:'party',slot:'hat',n:"Bayram qalpog'i",p:60000},{id:'top',slot:'hat',n:"Silindr shlyapa",p:150000},
 {id:'shades',slot:'face',n:"Qora ko'zoynak",p:0,rank:7},{id:'mono',slot:'face',n:"Monokl",p:50000},{id:'heartg',slot:'face',n:"Yurak ko'zoynak",p:80000},
 {id:'bow',slot:'neck',n:"Kapalak bog'ich",p:40000},{id:'scarf',slot:'neck',n:"Qizil sharf",p:30000},{id:'chain',slot:'neck',n:"Oltin zanjir",p:300000},
-{id:'cape',slot:'back',n:"Qizil plash",p:0,rank:5}
+{id:'cape',slot:'back',n:"Qizil plash",p:0,rank:5},
+{id:'santa',slot:'hat',n:"Bobo qor qalpog'i",p:0,lock:1},{id:'snowscarf',slot:'neck',n:"Qor sharf",p:0,lock:1},{id:'starshades',slot:'face',n:"Yulduz ko'zoynak",p:0,lock:1}
 ];
 var SLOTS=[['hat',"Bosh kiyimi"],['face',"Yuz"],['neck',"Bo'yin"],['back',"Orqa"]];
 function catName(k){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===k)return CATS[i][1];return ''}
@@ -513,7 +592,10 @@ var ACH=[
 {id:'a14',n:"Energiya ombori",d:"Energiya sig'imini 10-darajaga ko'tar",g:10,c:function(){return S.up.cap}},
 {id:'a15',n:"Qayta tug'ilgan",d:"Imperiyani qayta tug'ilishga olib bor",g:1,c:function(){return S.prestige}},
 {id:'a16',n:"Omadli",d:"G'ildirakni 5 marta aylantir",g:5,c:function(){return S.spins}},
-{id:'a17',n:"Maxfiy kod",d:"Promokodni faollashtir",g:1,c:function(){return Object.keys(S.codes).length}}
+{id:'a17',n:"Maxfiy kod",d:"Promokodni faollashtir",g:1,c:function(){return Object.keys(S.codes).length}},
+{id:'a18',n:"Cheklangan kolleksioner",d:"3 ta cheklangan kartani sotib ol",g:3,c:function(){return Object.keys(S.lim).length}},
+{id:'a19',n:"Hayvon do'sti",d:"Birinchi yordamchi hayvoningni ol",g:1,c:function(){return Object.keys(S.pets).length}},
+{id:'a20',n:"Mavsum ustasi",d:"Mavsum yo'lida 10-darajaga yet",g:10,c:function(){return passLevel()}}
 ];
 
 /* ---------- state ---------- */
@@ -521,8 +603,8 @@ function pad(n){return (n<10?'0':'')+n}
 function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function def(){return {v:1,name:'Hamster',coins:0,total:0,spent:0,energy:1000,
   up:{tap:0,pass:0,cap:0,regen:0,mult:0,off:0},cards:{},taps:0,startedAt:Date.now(),lastSeen:Date.now(),playSec:0,
-  day:todayKey(),dTaps:0,dUpg:0,dEarned:0,dTurbo:0,dFull:0,dCards:0,turboCount:0,dMini:0,claimed:{},eq:{hat:'',face:'',neck:'',back:''},owned:{},combo:null,cd:{},music:false,tut:0,eqInit:0,prestige:0,runStart:0,tickets:1,dWheel:0,spins:0,codes:{},
-  streak:0,bestStreak:0,lastLogin:'',loginPending:false,rankClaimed:{0:true},rankSeen:-1,
+  day:todayKey(),dTaps:0,dUpg:0,dEarned:0,dTurbo:0,dFull:0,dCards:0,turboCount:0,dMini:0,claimed:{},eq:{hat:'',face:'',neck:'',back:'',skin:'brown'},owned:{},lim:{},skins:{brown:true},pets:{},pet:'',passClaimed:{},dMem:0,combo:null,cd:{},music:false,tut:0,eqInit:0,prestige:0,runStart:0,tickets:1,dWheel:0,spins:0,codes:{},
+  role:'',prem:false,ov:{},pc:{r:{},e:{},p:{}},xr:0,xe:0,xc:0,xl:0,tapAcc:0,pw:'',dGold:0,etc:{},egDay:'',evForce:'',streak:0,bestStreak:0,lastLogin:'',loginPending:false,rankClaimed:{0:true},rankSeen:-1,
   friends:[],ach:{},sound:true,vib:true,turboUntil:0,ref:Math.random().toString(36).slice(2,8).toUpperCase()}}
 function load(){
   var d=def(),raw=null;
@@ -532,8 +614,8 @@ function load(){
     var o=JSON.parse(raw),s=Object.assign(d,o);
     s.up=Object.assign(def().up,o.up||{});
     s.cards=o.cards||{};s.claimed=o.claimed||{};s.ach=o.ach||{};s.friends=o.friends||[];
-    s.eq=Object.assign({hat:'',face:'',neck:'',back:''},o.eq||{});s.owned=o.owned||{};s.cd=o.cd||{};s.combo=o.combo||null;s.codes=o.codes||{};
-    s.rankClaimed=Object.assign({0:true},o.rankClaimed||{});
+    s.eq=Object.assign({hat:'',face:'',neck:'',back:'',skin:'brown'},o.eq||{});s.lim=o.lim||{};s.skins=Object.assign({brown:true},o.skins||{});s.pets=o.pets||{};s.passClaimed=o.passClaimed||{};s.owned=o.owned||{};s.cd=o.cd||{};s.combo=o.combo||null;s.codes=o.codes||{};
+    s.rankClaimed=Object.assign({0:true},o.rankClaimed||{});s.pc=Object.assign({r:{},e:{},p:{}},o.pc||{});['r','e','p'].forEach(function(k){s.pc[k]=s.pc[k]||{}});s.etc=o.etc||{};s.ov=o.ov||{};
     return s;
   }catch(e){return d}
 }
@@ -543,16 +625,16 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---------- formulas ---------- */
 function tapBase(){return 1+S.up.tap}
-function mult(){return 1+0.1*S.up.mult+0.25*S.prestige}
+function mult(){return S.ov.mult!=null?S.ov.mult:1+0.1*S.up.mult+0.25*S.prestige}
 function turboOn(){return Date.now()<S.turboUntil}
-function tapVal(){return Math.max(1,Math.round(tapBase()*mult()*(turboOn()?5:1)))}
-function maxE(){return 1000+500*S.up.cap}
-function regen(){return 3+S.up.regen}
+function tapVal(){var b=S.ov.tap!=null?S.ov.tap:tapBase()*mult()*(1+petE('tap'))*evB('tap');return Math.max(1,Math.round(b*(turboOn()?5:1)))}
+function maxE(){return S.ov.cap!=null?Math.max(1,S.ov.cap):Math.round((1000+500*S.up.cap)*evB('cap'))}
+function regen(){return S.ov.regen!=null?S.ov.regen:(3+S.up.regen+petE('regen'))*evB('regen')}
 function cardInc(){var n=0;CARDS.forEach(function(c){n+=(S.cards[c.id]||0)*c.h});return n}
-function perHour(){return (cardInc()+S.up.pass*60+S.friends.length*40)*mult()}
-function offCap(){return 3+S.up.off}
-function cardPrice(c,l){return Math.round(c.p*Math.pow(1.42,l))}
-function shopPrice(s,l){return Math.round(s.b*Math.pow(s.g,l))}
+function perHour(){return (cardInc()+limInc()+S.up.pass*60+S.friends.length*40)*mult()*(1+petE('hour'))*evB('hour')+(S.ov.hour||0)}
+function offCap(){return 3+S.up.off+petE('off')}
+function cardPrice(c,l){return Math.round(c.p*Math.pow(1.42,l)*(1-evB('disc')))}
+function shopPrice(s,l){return Math.round(s.b*Math.pow(s.g,l)*(1-evB('disc')))}
 function rankIdx(){var r=0;for(var i=0;i<RANKS.length;i++){if(S.total>=RANKS[i][1])r=i}return r}
 function unmet(c){var m=[];(c.q||[]).forEach(function(q){if((S.cards[q[0]]||0)<q[1])m.push(CBY[q[0]].n+" "+q[1]+"-daraja")});return m}
 function airPoints(){return Math.floor(S.total/10000)+150*Object.keys(S.ach).length+40*S.friends.length+5*cardLv()+500*S.prestige}
@@ -605,15 +687,20 @@ function musicSync(){
   if(on&&!MUS.t)MUS.t=setInterval(musicStep,300);
   else if(!on&&MUS.t){clearInterval(MUS.t);MUS.t=null}
 }
-function buzz(ms){if(S.vib){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}}
+function buzz(ms){
+  if(!S.vib)return;
+  if(tg&&tg.HapticFeedback){try{tg.HapticFeedback.impactOccurred(ms>25?'medium':'light')}catch(e){}}
+  else{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+}
 
 /* ---------- ui state ---------- */
-var ui={tab:'exchange',mine:'cards',cat:'mk',atab:'ach',queue:[],re:null,ready:false,gold:null,nextGold:Date.now()+25000,cdN:-1,cdId:null,mg:null,hT:0,wheelRot:0,wspin:false,badN:0,lockUntil:0};
+var ui={tab:'exchange',mine:'cards',cat:'mk',atab:'ach',queue:[],re:null,ready:false,gold:null,nextGold:Date.now()+25000,cdN:-1,cdId:null,mg:null,hT:0,wheelRot:0,wspin:false,badN:0,lockUntil:0,mem:null};
 var el={};
 function drawHamster(){
   var r=rankIdx();
-  el.hamster.innerHTML=hamsterSVG(S.eq);
-  el.ava.innerHTML=hamsterSVG(S.eq);
+  var q=eqView();el.hamster.innerHTML=hamsterSVG(q);
+  el.ava.innerHTML=hamsterSVG(q);
+  drawPet();
 }
 
 /* ---------- toast & modal ---------- */
@@ -624,7 +711,7 @@ function toast(msg,type){
   setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},2200);
 }
 function modalOpen(){return el.modal.classList.contains('open')}
-function openModal(html,re){ui.re=re||null;el.sheet.innerHTML=html;el.modal.classList.add('open')}
+function openModal(html,re){var was=modalOpen(),st=el.sheet.scrollTop;ui.re=re||null;el.sheet.classList.toggle('noanim',was);el.sheet.innerHTML=html;el.modal.classList.add('open');if(was)el.sheet.scrollTop=st}
 function closeModal(){
   el.modal.classList.remove('open');ui.re=null;ui.cdId=null;
   if(ui.mg&&ui.mg.on)stopMini();
@@ -690,8 +777,8 @@ function doTap(x,y){
   }
   S.energy-=cost;
   var v=tapVal();
-  S.coins+=v;S.total+=v;S.dEarned+=v;S.taps++;S.dTaps++;
-  sfx.tap();buzz(8);tilt(x,y);squish();happy();floatText(x,y,'+'+fmtC(v));sparks(x,y);
+  S.coins+=v;S.total+=v;S.dEarned+=v;S.taps++;S.dTaps++;if(++S.tapAcc>=20){S.tapAcc=0;addXP(1);addEXP(1)}
+  sfx.tap();buzz(8);tilt(x,y);squish();happy();floatText(x,y,'+'+fmtC(v));sparks(x,y);ripple(x,y);
 }
 
 /* ---------- actions ---------- */
@@ -701,12 +788,12 @@ function buyCard(id){
   if(unmet(c).length){sfx.err();toast("Avval talablarni bajaring",'bad');return}
   if((S.cd[id]||0)>Date.now()){sfx.err();toast("Karta dam olmoqda",'bad');return}
   if(!spend(cardPrice(c,l)))return;
-  S.cards[id]=l+1;S.dUpg++;S.dCards++;
+  S.cards[id]=l+1;S.dUpg++;S.dCards++;addXP(2);
   if(l+1>=2)S.cd[id]=Date.now()+Math.min(300,(l+1)*15)*1000;
   var cb=S.combo;
   if(cb&&!cb.done&&cb.ids.indexOf(id)>-1&&cb.got.indexOf(id)<0){
     cb.got.push(id);
-    if(cb.got.length>=3){cb.done=true;gain(50000);S.tickets++;sfx.claim();toast("Kombo topildi: +50 000 tanga va 1 bilet",'gold')}
+    if(cb.got.length>=3){cb.done=true;var cr=Math.round(50000*evB('combo'));gain(cr);S.tickets++;addXP(60);addEXP(40);sfx.claim();toast("Kombo topildi: +"+fmt(cr)+" tanga va 1 bilet",'gold')}
     else toast("Kombo kartasi topildi ("+cb.got.length+"/3)",'gold');
   }
   sfx.buy();buzz(15);toast(c.n+" — "+(l+1)+"-daraja",'ok');
@@ -716,7 +803,7 @@ function buyShop(id){
   var s=SBY[id],l=S.up[id];
   if(l>=s.max)return;
   if(!spend(shopPrice(s,l)))return;
-  S.up[id]=l+1;S.dUpg++;
+  S.up[id]=l+1;S.dUpg++;addXP(2);
   sfx.buy();buzz(15);toast(s.n+" — "+(l+1)+"-daraja",'ok');
   render();refreshModal();
 }
@@ -733,12 +820,12 @@ function doFull(){
 function claimM(id){
   var m=null;DAILY.concat(PERM).forEach(function(x){if(x.id===id)m=x});
   if(!m||S.claimed[id]||m.c()<m.g)return;
-  S.claimed[id]=true;gain(m.r);sfx.claim();toast("+"+fmt(m.r)+" tanga",'gold');render();
+  S.claimed[id]=true;gain(m.r);addXP(id.charAt(0)==='d'?15:40);sfx.claim();toast("+"+fmt(m.r)+" tanga",'gold');render();
 }
 function claimLogin(){
   if(!S.loginPending)return;
   var r=LOGIN[(S.streak-1)%7];
-  S.loginPending=false;gain(r);sfx.claim();toast("Kunlik bonus: +"+fmt(r),'gold');
+  S.loginPending=false;gain(r);addXP(20);sfx.claim();toast("Kunlik bonus: +"+fmt(r),'gold');
   closeModal();render();
 }
 function claimRank(i){
@@ -772,11 +859,11 @@ function priceTag(p){return '<span class="price '+(S.coins<p?'cant':'')+'" data-
 
 function renderMine(){
   var h=balRow();
-  h+='<div class="seg"><button data-act="mtab" data-v="cards" class="'+(ui.mine==='cards'?'on':'')+'">Kartalar</button><button data-act="mtab" data-v="shop" class="'+(ui.mine==='shop'?'on':'')+'">Do\'kon</button><button data-act="mtab" data-v="outfit" class="'+(ui.mine==='outfit'?'on':'')+'">Kiyim</button></div>';
+  h+='<div class="seg s4"><button data-act="mtab" data-v="cards" class="'+(ui.mine==='cards'?'on':'')+'">Kartalar</button><button data-act="mtab" data-v="shop" class="'+(ui.mine==='shop'?'on':'')+'">Do\'kon</button><button data-act="mtab" data-v="outfit" class="'+(ui.mine==='outfit'?'on':'')+'">Kiyim</button><button data-act="mtab" data-v="pets" class="'+(ui.mine==='pets'?'on':'')+'">Hayvon</button></div>';
   if(ui.mine==='cards'){
     h+=comboBox();
-    h+='<div class="chips">'+CATS.map(function(c){return '<button class="cat-'+c[0]+' '+(ui.cat===c[0]?'on':'')+'" data-act="cat" data-v="'+c[0]+'">'+c[1]+'</button>'}).join('')+'</div>';
-    h+='<div class="grid">'+CARDS.filter(function(c){return c.c===ui.cat}).map(function(c){
+    h+='<div class="chips">'+CATS.map(function(c){return '<button class="cat-'+c[0]+' '+(ui.cat===c[0]?'on':'')+'" data-act="cat" data-v="'+c[0]+'">'+c[1]+'</button>'}).join('')+'<button class="cat-sp '+(ui.cat==='lim'?'on':'')+'" data-act="cat" data-v="lim">Cheklangan</button></div>';
+    if(ui.cat==='lim'){h+=limHTML()}else h+='<div class="grid">'+CARDS.filter(function(c){return c.c===ui.cat}).map(function(c){
       var l=S.cards[c.id]||0,miss=unmet(c),p=cardPrice(c,l),cool=(S.cd[c.id]||0)>Date.now();
       return '<button class="card cat-'+c.c+(miss.length?' locked':'')+'" data-act="card" data-id="'+c.id+'">'+
         '<div class="c-ico">'+ico(c.i,24)+'</div><div class="c-name">'+c.n+'</div>'+
@@ -787,6 +874,8 @@ function renderMine(){
     }).join('')+'</div>';
   }else if(ui.mine==='outfit'){
     h+=outfitHTML();
+  }else if(ui.mine==='pets'){
+    h+=petsHTML();
   }else{
     h+='<div class="list">'+SHOP.map(function(s){
       var l=S.up[s.id],max=l>=s.max,p=shopPrice(s,l);
@@ -818,14 +907,15 @@ function renderFriends(){
   var h=balRow();
   h+='<div class="box" style="display:grid;gap:10px"><div class="h2" style="margin:0">Do\'stlarni taklif qil</div><div class="note">Har bir do\'st uchun +5 000 tanga va soatiga +40 doimiy daromad. Bu demo: haqiqiy taklif tizimi serverni talab qiladi.</div>'+
     '<div class="refcode sel"><span>'+S.ref+'</span><button class="iconbtn" data-act="copy" aria-label="Nusxalash">'+ico('copy',20)+'</button></div>'+
-    '<button class="btn" data-act="friend">'+ico('userplus',20)+'Demo do\'st qo\'shish</button></div>';
+    '<button class="btn" data-act="share">'+ico('users',20)+'Do\'stlarga ulashish</button>'+
+    '<button class="btn ghost" data-act="friend">'+ico('userplus',20)+'Demo do\'st qo\'shish</button></div>';
   h+='<div class="h2">Do\'stlar ('+S.friends.length+'/10)</div>';
   if(!S.friends.length)h+='<div class="box note">Hozircha do\'st yo\'q. Yuqoridagi tugma bilan demo do\'st qo\'shing.</div>';
   else h+='<div class="list">'+S.friends.map(function(f){return '<div class="friend"><div class="fa">'+f.n.charAt(0)+'</div><div><b>'+f.n+'</b><small>+40 / soat</small></div><span style="display:flex;gap:4px;align-items:center;font-weight:800">'+coinI(16)+'5 000</span></div>'}).join('')+'</div>';
   setScreen('friends',h);
 }
 function claimable(){
-  var n=(S.loginPending?1:0)+(S.dWheel?0:1);
+  var n=(S.loginPending?1:0)+(S.dWheel<freeSpins()?1:0)+(passAvail()>0?1:0)+evClaimable();
   DAILY.concat(PERM).forEach(function(m){if(!S.claimed[m.id]&&m.c()>=m.g)n++});
   return n;
 }
@@ -836,12 +926,13 @@ function mrow(m){
 }
 function renderEarn(){
   var cur=((S.streak-1)%7+7)%7;
-  var h=balRow();
+  var h=balRow()+evBox()+passBox();
   h+='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Kunlik bonus</div><span class="lvl">'+ico('flame',12)+' '+S.streak+' kun</span></div><div class="days">'+
     LOGIN.map(function(r,i){var st=i<cur?'done':(i===cur?(S.loginPending?'now':'done'):'next');return '<div class="day '+st+'"><small>'+(i+1)+'-kun</small><b>'+fmtC(r)+'</b>'+(st==='done'?ico('check',16):coinI(16))+'</div>'}).join('')+'</div>'+
     '<button class="btn '+(S.loginPending?'':'ghost')+'" data-act="claimLogin" '+(S.loginPending?'':'disabled')+'>'+(S.loginPending?'Bonusni olish: +'+fmt(LOGIN[cur]):'Bugungi bonus olingan')+'</button></div>';
-  h+='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Omad g\'ildiragi</div><span class="lvl">'+ico('star',12)+' '+S.tickets+' bilet</span></div><div class="note">Kuniga 1 bepul aylantirish. Qo\'shimcha aylantirish uchun bilet kerak: kombo, promokod va qayta tug\'ilish bilet beradi.</div><button class="btn" data-act="wheel">'+(S.dWheel?'Aylantirish ('+S.tickets+' bilet)':'Bepul aylantirish')+'</button></div>';
+  h+='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Omad g\'ildiragi</div><span class="lvl">'+ico('star',12)+' '+S.tickets+' bilet</span></div><div class="note">Kuniga '+freeSpins()+' bepul aylantirish. Qo\'shimcha aylantirish uchun bilet kerak: kombo, promokod va qayta tug\'ilish bilet beradi.</div><button class="btn" data-act="wheel">'+(S.dWheel>=freeSpins()?'Aylantirish ('+S.tickets+' bilet)':'Bepul aylantirish'+(freeSpins()>1?' ('+(freeSpins()-S.dWheel)+')':''))+'</button></div>';
   h+='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Promokod</div></div><div class="note">Kodingiz bormi? Kiriting va sovg\'a oling.</div><button class="btn ghost" data-act="promo">Kod kiritish</button></div>';
+  h+='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Xotira kartalari</div><span class="lvl">Kuniga 1 marta</span></div><div class="note">Yashirin juftliklarni toping. Kam urinsangiz, mukofot katta.</div><button class="btn '+(S.dMem?'ghost':'')+'" data-act="mem">'+(S.dMem?'Bugun o\'ynalgan':'O\'ynash')+'</button></div>';
   h+='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Tezkor tanga</div><span class="lvl">Kuniga 1 marta</span></div><div class="note">20 soniyalik mini o\'yin: tangalarni tez bos, bombalardan qoch.</div><button class="btn '+(S.dMini?'ghost':'')+'" data-act="mini">'+(S.dMini?'Bugun o\'ynalgan':'O\'ynash')+'</button></div>';
   h+='<div class="h2">Kunlik vazifalar</div><div class="list">'+DAILY.map(mrow).join('')+'</div>';
   h+='<div class="h2">Doimiy vazifalar</div><div class="list">'+PERM.map(mrow).join('')+'</div>';
@@ -888,12 +979,13 @@ function go(t){
     $('#nav-'+n[0]).classList.toggle('on',n[0]===t);
     $('#scr-'+n[0]).classList.toggle('active',n[0]===t);
   });
+  var sc=$('#scr-'+t);sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter');clearTimeout(ui.enT);ui.enT=setTimeout(function(){sc.classList.remove('enter')},700);
   render();
 }
 function updateNavDot(){
   var d=$('#earnDot');if(d)d.classList.toggle('on',claimable()>0);
   var rd=false;for(var i=0;i<RANKS.length;i++){if(!S.rankClaimed[i]&&S.total>=RANKS[i][1]&&RANKS[i][2]>0)rd=true}
-  el.rankDot.classList.toggle('on',rd);
+  el.rankDot.classList.toggle('on',rd);var ec=evClaimable();if(el.evCnt){el.evCnt.hidden=!ec;el.evCnt.textContent=ec}
 }
 
 /* ---------- sheets ---------- */
@@ -936,6 +1028,7 @@ function settingsSheet(){
   h+='<button class="sw '+(S.sound?'on':'')+'" data-act="sound"><span style="display:flex;gap:10px;align-items:center">'+ico(S.sound?'volume':'mute',20)+'Ovoz effektlari</span><i></i></button>';
   h+='<button class="sw '+(S.music?'on':'')+'" data-act="music"><span style="display:flex;gap:10px;align-items:center">'+ico('star',20)+'Fon musiqasi</span><i></i></button>';
   h+='<button class="sw '+(S.vib?'on':'')+'" data-act="vib"><span style="display:flex;gap:10px;align-items:center">'+ico('phone',20)+'Tebranish</span><i></i></button>';
+  h+='<div class="box" style="display:grid;gap:8px"><div class="note">Panel kodi</div>'+(S.role?'<div class="note" style="color:var(--green)">Faol rol: '+S.role.toUpperCase()+'</div><button class="btn" data-act="panel">Panelni ochish</button><button class="btn ghost" data-act="pnout">Rolni o\'chirish</button>':'<input class="field" id="pnIn" maxlength="24" placeholder="Panel kodi" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn ghost" data-act="pnlogin">Kirish</button>')+'</div>';
   h+='<button class="btn danger" data-act="reset">'+ico('trash',20)+(resetArm?'Ishonchingiz komilmi? Qayta bosing':'Progressni o\'chirish')+'</button>';
   h+='<div class="note">Progress shu qurilmada avtomatik saqlanadi.</div>';
   openModal(h,settingsSheet);
@@ -950,7 +1043,7 @@ function fmtMS(s){s=Math.ceil(s);return Math.floor(s/60)+':'+pad(s%60)}
 function cdCount(){var n=0,now=Date.now();for(var k in S.cd)if(S.cd[k]>now)n++;return n}
 function comboBox(){
   var cb=S.combo;
-  var h='<div class="box combo"><div class="shead"><div class="h2" style="margin:0">Kunlik kombo</div><span class="lvl">'+coinI(12)+' 50 000</span></div><div class="cslots">';
+  var h='<div class="box combo"><div class="shead"><div class="h2" style="margin:0">Kunlik kombo</div><span class="lvl">'+coinI(12)+' '+fmt(50000*evB('combo'))+'</span></div><div class="cslots">';
   for(var i=0;i<3;i++){
     var id=cb.ids[i],got=cb.got.indexOf(id)>-1,c=CBY[id];
     h+='<div class="cslot '+(got?'got':'')+'">'+(got?ico(c.i,24)+'<span>'+c.n+'</span>':'<span class="q">?</span><span>'+catName(c.c)+'</span>')+'</div>';
@@ -960,11 +1053,12 @@ function comboBox(){
 }
 function outfitHTML(){
   var h='<div class="box opreview">'+hamsterSVG(S.eq)+'</div>';
+  h+=skinHTML();
   SLOTS.forEach(function(sl){
     h+='<div class="h2">'+sl[1]+'</div><div class="grid">';
     OUTFITS.filter(function(o){return o.slot===sl[0]}).forEach(function(o){
-      var av=isAvail(o),on=S.eq[o.slot]===o.id,rk=o.rank!=null&&!av;
-      var st=on?'Kiyilgan':av?'Kiyish':rk?'Daraja: '+RANKS[o.rank][0]:fmtC(o.p)+' tanga';
+      var av=isAvail(o),on=S.eq[o.slot]===o.id,rk=(o.rank!=null||o.lock)&&!av;
+      var st=on?'Kiyilgan':av?'Kiyish':rk?(o.lock?'Pass mukofoti':'Daraja: '+RANKS[o.rank][0]):fmtC(o.p)+' tanga';
       h+='<button class="oit '+(on?'on ':'')+(rk?'lockd':'')+'" data-act="outfit" data-id="'+o.id+'"'+(!av&&!rk?' data-price="'+o.p+'"':'')+'><b>'+o.n+'</b><small>'+st+'</small></button>';
     });
     h+='</div>';
@@ -975,6 +1069,7 @@ function actOutfit(id){
   var o=null;OUTFITS.forEach(function(x){if(x.id===id)o=x});
   if(!o)return;
   if(isAvail(o)){S.eq[o.slot]=S.eq[o.slot]===id?'':id}
+  else if(o.lock){sfx.err();toast("Bu kiyim pass orqali ochiladi",'bad');return}
   else if(o.rank!=null){sfx.err();toast("Daraja kerak: "+RANKS[o.rank][0],'bad');return}
   else{
     if(!spend(o.p))return;
@@ -996,14 +1091,14 @@ function spawnGold(){
 }
 function removeGold(){
   if(ui.gold){if(ui.gold.el.parentNode)ui.gold.el.remove();ui.gold=null}
-  ui.nextGold=Date.now()+35000+Math.random()*50000;
+  ui.nextGold=Date.now()+(35000+Math.random()*50000)*(1-Math.min(.5,petE('gold')))/evB('gf');
 }
 function claimGold(b){
   if(!ui.gold||!b)return;
   var chest=b.dataset.k==='chest';
-  var r=Math.round(Math.max(1000,perHour()/4)+tapVal()*100)*(chest?3:1);
+  var r=Math.round((Math.max(1000,perHour()/4)+tapVal()*100)*(chest?3:1)*(1+petE('gold'))*evB('gm'));
   var rc=b.getBoundingClientRect();
-  gain(r);S.dEarned+=r;
+  gain(r);S.dEarned+=r;S.dGold++;addXP(8);addEXP(10);
   if(chest)S.energy=maxE();
   floatText(rc.left+rc.width/2,rc.top,'+'+fmtC(r));sparks(rc.left+rc.width/2,rc.top+rc.height/2);
   sfx.claim();buzz(25);
@@ -1059,7 +1154,7 @@ function endMini(){
   var g=ui.mg;if(!g||!g.on)return;
   stopMini();
   var rew=Math.round(g.score*300*(1+rankIdx()*.5));
-  gain(rew);S.dEarned+=rew;
+  gain(rew);S.dEarned+=rew;addXP(30);addEXP(20);
   openModal('<div class="center"><div class="bigico">'+ico('trophy',38)+'</div><h3>Natija: '+g.score+' ball</h3><div class="rew">'+coinI(34)+'+'+fmt(rew)+'</div><button class="btn" data-act="close">Zo\'r</button></div>',null);
   sfx.claim();render();
 }
@@ -1102,7 +1197,7 @@ function wheelSVG(){
   return s;
 }
 function wheelSheet(res){
-  var free=!S.dWheel,can=free||S.tickets>0;
+  var free=S.dWheel<freeSpins(),can=free||S.tickets>0;
   var h='<div class="shead"><h3>Omad g\'ildiragi</h3>'+closeBtn()+'</div><div class="whwrap">'+wheelSVG()+'</div>';
   h+='<div class="wres" id="wres">'+(res||'')+'</div>';
   h+='<button class="btn" id="spinBtn" data-act="spin" '+(can?'':'disabled')+'>'+(free?'Bepul aylantirish':can?'Aylantirish (1 bilet)':'Bilet yo\'q')+'</button>';
@@ -1111,9 +1206,9 @@ function wheelSheet(res){
 }
 function doSpin(){
   if(ui.wspin)return;
-  var free=!S.dWheel;
+  var free=S.dWheel<freeSpins();
   if(!free&&S.tickets<1){sfx.err();toast("Bilet yo'q",'bad');return}
-  if(free)S.dWheel=1;else S.tickets--;
+  if(free)S.dWheel++;else S.tickets--;addXP(10);
   S.spins++;
   var r=Math.random()*100,idx=0,acc=0;
   for(var i=0;i<WHEEL.length;i++){acc+=WHEEL[i].w;if(r<acc){idx=i;break}}
@@ -1162,6 +1257,7 @@ function redeem(){
   var inp=document.getElementById('promoIn');if(!inp)return;
   var code=inp.value.trim().toUpperCase().replace(/\s+/g,'');
   if(!code){promoMsg("Kodni kiriting",false);return}
+  if(tryPanel(code))return;
   var now=Date.now();
   if(now<ui.lockUntil){sfx.err();promoMsg("Juda ko'p xato urinish. "+Math.ceil((ui.lockUntil-now)/1000)+" soniya kuting.",false);return}
   var hh=String(hashStr('he:'+code)),p=null;
@@ -1205,6 +1301,523 @@ function doRebirth(){
   save();render();
 }
 
+/* ========== v3: sha256, vaqt, cheklangan kartalar, hayvonlar, ranglar, xotira, telegram ========== */
+function rr(v,a){return (v>>>a)|(v<<(32-a))}
+function sha256(s){
+  s=unescape(encodeURIComponent(s));
+  var mp=Math.pow,mw=mp(2,32),i,j,res='',words=[],bl=s.length*8;
+  var hash=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[],pc=k.length,comp={};
+  for(var c=2;pc<64;c++){
+    if(!comp[c]){
+      for(i=0;i<313;i+=c)comp[i]=c;
+      hash[pc]=(mp(c,.5)*mw)|0;
+      k[pc++]=(mp(c,1/3)*mw)|0;
+    }
+  }
+  s+='\x80';
+  while(s.length%64-56)s+='\x00';
+  for(i=0;i<s.length;i++){j=s.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8}
+  words[words.length]=((bl/mw)|0);
+  words[words.length]=(bl);
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16),old=hash;
+    hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);
+      hash[4]=(hash[4]+t1)|0;
+    }
+    for(i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0;
+  }
+  for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;res+=((b<16)?0:'')+b.toString(16)}
+  return res;
+}
+var PN_O='8259dc94831c5ddf513472ff4a8fd9cc14b3883bb45a7e95f8cdeec27b1bc8b5',PN_A='9d8aede3b8ec8f54f9d6e52800412c96b9d674cd0b12509066e01987a30b1817';
+var PREMS=["8eb0e83d4654b6aa909baf68e96d776bea868d070af410fc2df72718d0291bef","1f3174a99dfa26696d04cd439abd1f7f80ef225dd7eb5bf6d1c6d6a0e732e187","cbd278b20e613a701f18a6d59cc3fd2eaab7ca554e5d929f5d3a8442c9e54d8d","e9a4327fa3bff8eea1b04cde6dd150fb72dbb858d1163eec066795e7e9d6237c","5ff042a1069aea4905edf248aad00cdb03e0ad823062c2a1c69e61720c356365","3fb9ec1fdb7e83460feac603f7cc5a609695512f07d5c64a8704d843b11dacd0","7176d265b0a1c5a010565fededa79f4e0042c2e725688f776b78be7d33ef0ad0","a878f2d44a8ff64dfb59568bee751eefde667726622f1e4d6242f999e72827ac","ec21873488fd64720160a394a0c2063882697e24cd2676b70016988f4c4ec5fd","661c44b557d7a41eae24af4c675d8203c5507fcec02553d4d0dcadeadd27e1b6","4dfc9221138a50d8777003d4e10a9e18b76b1c144b816c5809ffe3796b51fe3e","8ad450eee8baa0b1a2c5ca93f79c9039efbfa35a3783d0a556c14cec5b86ac99","aac97dd33a9ca80234f68159b1d4d37adc291d7058205d53e465619919c765c7","6f9c9709170b99745a73c28e1cb221986f22914ff6265e66a15fb0b0b293b2aa","c2f5f7de2e354a6bd84eb268b20d348608f42a40f071c90f513e3f8250625817","7542bfa3e7d5434dda6b390aea2db7b582d448d00dc122cd2664fc4e2f4a8627","00aa69f78b5b3e02ddae0253df32179c19cc027ac016481a6c1b1f1e4c5afa88","5350c53e05f0fcfbbc5a0ffdc629f923ef9b6d1d3f809f6e3248336375d54acc","f0ebe28043d859a015da4b766efd88ff157d06c82a8747c8e3ad01906224c408","2d3ec7db753ba13efd879fd71ed9ac955cbfa969205c944ceeebc55176208a3c","41b080b97b987bfe89b904671c87fc5e2353c6a4828bc408ee6ca7e8cacd11ce","25c938eb98ae9ebb4f7b4aa15aa1b59ec5730d3b3a212f01424e9f9b41f46004","5d3077965af03ee8c2f00f659801cf6af571b6477cdd6889e2e68f070ce589ad","9853da004e8dd32ccc5ca4917148d3918a8f48cf7c763128bd9e4750c906df67","a8b09cfa974a7ac304aa09b2e7b09f099d4517304b921593347d9a58565ffc19","863ad90f9c5eac9b7a07cfcb12a54baaafc0427ddb0cc83e13e69e945892cead","16a59f564a7b52acfdc9630f9ee57445f25005ef762a527f0ca3ff1198ebb13f","7124f9c0d64508d6a753712eab7b79c9bd2f1bd9fa4614f69ac52c8d0a34c057","a60b3a03585854f54be496743e2b6674ef1b1da68581ac98fd432f79fa29c866","fdbed88543dc549822bbbc8131eef240f915d79836563e79f1341d81928f1de4"];
+var PREM_PRICE=5000000;
+
+function msToMidnight(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()-d.getTime()}
+function fmtHMS(ms){var s=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
+function fmtLeft(ms){var s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400);return d>0?d+' kun '+Math.floor(s%86400/3600)+' soat':fmtHMS(ms)}
+function weekKey(){var d=new Date(),o=(d.getDay()+6)%7;return todayKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-o))}
+function msToWeek(){var d=new Date(),o=(d.getDay()+6)%7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()-o+7).getTime()-d.getTime()}
+function hex2rgba(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+function parseAmt(s){
+  s=String(s||'').toLowerCase().replace(/[\s,_]/g,'');
+  var m=s.match(/^(\d+(?:\.\d+)?)([kmbt]?)$/);if(!m)return -1;
+  var mul={'':1,k:1e3,m:1e6,b:1e9,t:1e12}[m[2]];
+  return Math.min(1e15,Math.floor(parseFloat(m[1])*mul));
+}
+
+/* ----- cheklangan kartalar ----- */
+var LIM=[
+{id:'l1',n:"Qora juma",p:8000,h:850,i:'gift'},{id:'l2',n:"Tun bozori",p:14000,h:1500,i:'star'},{id:'l3',n:"Oltin kema",p:24000,h:2600,i:'rocket'},{id:'l4',n:"Kristall minora",p:40000,h:4300,i:'gem'},
+{id:'l5',n:"Sehrli fabrika",p:90000,h:9800,i:'gear'},{id:'l6',n:"Hamster banki",p:160000,h:17500,i:'coin'},{id:'l7',n:"Kosmik port",p:300000,h:33000,i:'globe'},{id:'l8',n:"Olmos kon",p:520000,h:57000,i:'gem'},
+{id:'l9',n:"Qirol saroyi",p:1100000,h:122000,i:'crown'},{id:'l10',n:"Vaqt mashinasi",p:2400000,h:270000,i:'clock'},{id:'l11',n:"Galaktika ligasi",p:5000000,h:560000,i:'trophy'},{id:'l12',n:"Imperator zali",p:10000000,h:1150000,i:'crown'}
+];
+var LBY={};LIM.forEach(function(c){LBY[c.id]=c});
+function limToday(){var t=todayKey(),r=[];for(var k=0;k<3;k++)r.push(LIM[k*4+hashStr(t+'lim'+k)%4]);return r}
+function limInc(){var n=0;LIM.forEach(function(c){if(S.lim[c.id])n+=c.h});return n}
+function limPrice(c){return Math.round(c.p*(1-evB('disc')))}
+function limHTML(){
+  var h='<div class="box" style="display:grid;gap:6px"><div class="shead"><div class="h2" style="margin:0">Cheklangan kartalar</div><span class="lvl">'+ico('clock',12)+' <span id="limTxt">'+fmtHMS(msToMidnight())+'</span></span></div><div class="note">Har kuni 3 ta yangi karta chiqadi. Bir marta sotib olinadi va doimiy daromad beradi. Kolleksiya: '+Object.keys(S.lim).length+' / '+LIM.length+' · +'+fmtC(limInc()*mult())+' / soat</div></div>';
+  h+='<div class="list">'+limToday().map(function(c,k){
+    var own=!!S.lim[c.id],p=limPrice(c),cc=['dv','mg','sp'][k];
+    return '<div class="shop-item cat-'+cc+'"><div class="si-ico">'+ico(c.i,26)+'</div><div class="si-body"><div class="si-top"><b>'+c.n+'</b><span class="lvl">+'+fmtC(c.h*mult())+'/soat</span></div><p>Cheklangan nashr</p>'+
+      (own?'<button class="btn ghost" disabled>Sotib olingan</button>':'<button class="btn '+(S.coins<p?'cant':'')+'" data-price="'+p+'" data-act="limbuy" data-id="'+c.id+'">'+coinI(18)+fmtC(p)+' — Sotib olish</button>')+'</div></div>';
+  }).join('')+'</div>';
+  return h;
+}
+function buyLim(id){
+  var c=LBY[id];if(!c||S.lim[id])return;
+  if(limToday().indexOf(c)<0){toast("Bu karta bugun sotuvda yo'q",'bad');return}
+  if(!spend(limPrice(c)))return;
+  S.lim[id]=true;addXP(5);sfx.buy();buzz(15);toast(c.n+" sotib olindi",'ok');render();
+}
+
+/* ----- hayvonlar ----- */
+var PETS=[
+{id:'chik',n:"Jo'ja",p:30000,k:'tap',v:.1,d:"Har bosishdagi tanga",f:function(l){return '+'+Math.round(l*10)+'%'}},
+{id:'sekin',n:"Toshbaqa",p:50000,k:'off',v:1,d:"Oflayn daromad davomiyligi",f:function(l){return '+'+l+' soat'}},
+{id:'qizil',n:"Tulki",p:120000,k:'hour',v:.08,d:"Soatlik daromad",f:function(l){return '+'+Math.round(l*8)+'%'}},
+{id:'burgut',n:"Burgut",p:200000,k:'regen',v:2,d:"Energiya tiklanishi",f:function(l){return '+'+(l*2)+' / soniya'}},
+{id:'mitti',n:"Oltin baliq",p:400000,k:'gold',v:.25,d:"Oltin tanga mukofoti va tezligi",f:function(l){return '+'+Math.round(l*25)+'%'}}
+];
+var PBY={};PETS.forEach(function(p){PBY[p.id]=p});
+var PMAX=5;
+function petE(k){var p=PBY[S.pet];if(!p||p.k!==k)return 0;return p.v*(S.pets[p.id]||0)}
+function petPrice(p,l){return Math.round(p.p*Math.pow(1.8,l))}
+function petSVG(id){
+  var sh='<ellipse cx="32" cy="59" rx="16" ry="3" fill="#000" opacity=".25"/>',b='';
+  if(id==='chik')b='<circle cx="32" cy="36" r="20" fill="#ffd23d" stroke="#e0a010" stroke-width="2"/><path d="M12 38Q6 32 10 28Q16 34 18 40Z" fill="#f2b81c"/><path d="M52 38Q58 32 54 28Q48 34 46 40Z" fill="#f2b81c"/><circle cx="25" cy="31" r="3.4" fill="#2a1608"/><circle cx="39" cy="31" r="3.4" fill="#2a1608"/><circle cx="26" cy="30" r="1.1" fill="#fff"/><circle cx="40" cy="30" r="1.1" fill="#fff"/><path d="M28 37H36L32 44Z" fill="#ff8a1f"/><path d="M29 16Q32 8 35 16" stroke="#e0a010" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  else if(id==='sekin')b='<path d="M8 46Q10 18 32 18Q54 18 56 46Z" fill="#3fa35a" stroke="#1e6b34" stroke-width="2"/><path d="M20 46Q22 28 32 24Q42 28 44 46M32 24V46M14 38H50" stroke="#1e6b34" stroke-width="2" fill="none"/><circle cx="54" cy="40" r="7" fill="#8fd16a"/><circle cx="56" cy="38" r="1.6" fill="#1a1a1a"/><rect x="14" y="46" width="8" height="8" rx="3" fill="#8fd16a"/><rect x="40" y="46" width="8" height="8" rx="3" fill="#8fd16a"/>';
+  else if(id==='qizil')b='<path d="M6 10L22 22H42L58 10L56 38Q50 56 32 56Q14 56 8 38Z" fill="#ff8a2a" stroke="#c4560a" stroke-width="2" stroke-linejoin="round"/><path d="M12 38Q20 52 32 50Q44 52 52 38Q44 44 32 42Q20 44 12 38Z" fill="#fff"/><circle cx="23" cy="32" r="3.2" fill="#2a1608"/><circle cx="41" cy="32" r="3.2" fill="#2a1608"/><ellipse cx="32" cy="42" rx="4" ry="3" fill="#2a1608"/>';
+  else if(id==='burgut')b='<circle cx="32" cy="38" r="20" fill="#7a4a22" stroke="#4a2a10" stroke-width="2"/><circle cx="32" cy="28" r="14" fill="#fff"/><path d="M26 30H38L32 42Z" fill="#ffc83d" stroke="#c48a10" stroke-width="1.5" stroke-linejoin="round"/><circle cx="26" cy="25" r="3" fill="#2a1608"/><circle cx="38" cy="25" r="3" fill="#2a1608"/><path d="M22 20L28 23M42 20L36 23" stroke="#2a1608" stroke-width="2.4" stroke-linecap="round"/>';
+  else b='<path d="M8 32Q22 12 40 32Q22 52 8 32Z" fill="#ff9a1f" stroke="#c4560a" stroke-width="2"/><path d="M38 32L58 16V48Z" fill="#ffb13d" stroke="#c4560a" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="29" r="3" fill="#fff"/><circle cx="18" cy="29" r="1.4" fill="#2a1608"/><path d="M22 40Q28 46 34 40" stroke="#c4560a" stroke-width="2" fill="none"/><circle cx="12" cy="14" r="3" fill="none" stroke="#9fd8ff" stroke-width="1.5"/><circle cx="19" cy="9" r="2" fill="none" stroke="#9fd8ff" stroke-width="1.5"/>';
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">'+sh+b+'</svg>';
+}
+function drawPet(){if(el.petSlot)el.petSlot.innerHTML=S.pet?petSVG(S.pet):''}
+function petDesc(p,l){return p.d+': '+(l?p.f(l):'—')+(l<PMAX?' › '+p.f(l+1):' (MAX)')}
+function petsHTML(){
+  var cur=PBY[S.pet];
+  var h='<div class="box" style="display:grid;gap:6px;justify-items:center;text-align:center"><div style="width:84px;height:84px">'+(cur?petSVG(cur.id):ico('heart',44))+'</div><b>'+(cur?cur.n+' · '+S.pets[cur.id]+'-daraja':'Hayvon tanlanmagan')+'</b><div class="note">Bir vaqtda bitta hayvon yordam beradi. Hayvonni yangilab kuchaytiring (maks. '+PMAX+').</div></div>';
+  h+='<div class="list">'+PETS.map(function(p){
+    var l=S.pets[p.id]||0,pr=petPrice(p,l),on=S.pet===p.id;
+    return '<div class="shop-item cat-'+(['mk','dv','mg','fn','sp'][PETS.indexOf(p)])+'"><div class="si-ico" style="padding:6px">'+petSVG(p.id)+'</div><div class="si-body"><div class="si-top"><b>'+p.n+'</b><span class="lvl">lvl '+l+'/'+PMAX+'</span></div><p>'+petDesc(p,l)+'</p>'+
+      '<div style="display:grid;gap:6px">'+(l>=PMAX?'<button class="btn ghost" disabled>Maksimal daraja</button>':'<button class="btn '+(S.coins<pr?'cant':'')+'" data-price="'+pr+'" data-act="petbuy" data-id="'+p.id+'">'+coinI(18)+fmtC(pr)+' — '+(l?'Yangilash':'Sotib olish')+'</button>')+
+      (l?'<button class="btn ghost" data-act="petuse" data-id="'+p.id+'">'+(on?'Tanlangan (olib tashlash)':'Tanlash')+'</button>':'')+'</div></div></div>';
+  }).join('')+'</div>';
+  return h;
+}
+function buyPet(id){
+  var p=PBY[id],l=S.pets[id]||0;if(!p||l>=PMAX)return;
+  if(!spend(petPrice(p,l)))return;
+  S.pets[id]=l+1;if(!S.pet)S.pet=id;
+  addXP(5);sfx.buy();buzz(15);toast(p.n+" — "+(l+1)+"-daraja",'ok');drawPet();render();
+}
+function usePet(id){if(!S.pets[id])return;S.pet=S.pet===id?'':id;drawPet();render()}
+
+/* ----- ranglar ----- */
+var SKINS=[{id:'brown',n:"Jigarrang",p:0,c:['#ffc872','#d4721f']},{id:'white',n:"Qor",p:25000,c:['#ffffff','#c9cde0']},{id:'grey',n:"Kulrang",p:60000,c:['#d9deea','#7a8296']},{id:'black',n:"Tungi",p:250000,c:['#6c6c7c','#1b1b25']},{id:'gold',n:"Oltin",p:1500000,c:['#fff3ae','#e0a010']}];
+var SKBY={};SKINS.forEach(function(k){SKBY[k.id]=k});
+var OBY={};OUTFITS.forEach(function(o){OBY[o.id]=o});
+function skinHTML(){
+  return '<div class="h2">Rang</div><div class="grid">'+SKINS.map(function(k){
+    var own=!!S.skins[k.id],on=S.eq.skin===k.id;
+    return '<button class="oit '+(on?'on':'')+'" data-act="skin" data-id="'+k.id+'"'+(!own?' data-price="'+k.p+'"':'')+'><span style="display:flex;gap:8px;align-items:center"><i style="width:18px;height:18px;border-radius:50%;background:linear-gradient(160deg,'+k.c[0]+','+k.c[1]+');display:block"></i><b>'+k.n+'</b></span><small>'+(on?'Tanlangan':own?'Tanlash':fmtC(k.p)+' tanga')+'</small></button>';
+  }).join('')+'</div>';
+}
+function actSkin(id){
+  var k=SKBY[id];if(!k)return;
+  if(S.skins[id]){S.eq.skin=id}
+  else{if(!spend(k.p))return;S.skins[id]=true;S.eq.skin=id;sfx.buy();toast(k.n+" rang sotib olindi",'ok')}
+  drawHamster();render();
+}
+
+/* ----- xotira o'yini ----- */
+var MEMS=['★','♥','◆','♣','●','▲'];
+function memSheet(){
+  var done=S.dMem>0;
+  openModal('<div class="shead"><h3>Xotira kartalari</h3>'+closeBtn()+'</div><div class="note">12 ta karta ichida 6 juft yashirin. Mukofot = (20 − urinishlar soni) × 1 500 × daraja ko\'paytirgichi. Kuniga 1 marta.</div><button class="btn" data-act="memstart" '+(done?'disabled':'')+'>'+(done?'Bugun o\'ynalgan':'Boshlash')+'</button>',null);
+}
+function startMem(){
+  if(S.dMem)return;S.dMem=1;
+  var c=MEMS.concat(MEMS);
+  for(var i=c.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=c[i];c[i]=c[j];c[j]=t}
+  ui.mem={c:c,st:c.map(function(){return 0}),open:[],moves:0,matched:0,lock:false};
+  openModal('<div class="shead"><h3>Xotira kartalari</h3><span class="lvl">Urinish: <b id="memMoves">0</b></span></div><div class="memg" id="memGrid"></div><div class="note">Ikkita bir xil kartani toping.</div>',null);
+  memPaint();
+}
+function memPaint(){
+  var g=ui.mem,e=document.getElementById('memGrid');if(!g||!e)return;
+  e.innerHTML=g.c.map(function(v,i){return '<button class="mem '+(g.st[i]===1?'up':g.st[i]===2?'ok':'')+'" data-act="memflip" data-i="'+i+'" aria-label="Karta '+(i+1)+'">'+(g.st[i]?v:'?')+'</button>'}).join('');
+  var m=document.getElementById('memMoves');if(m)m.textContent=g.moves;
+}
+function memFlip(i){
+  var g=ui.mem;if(!g||g.lock||g.st[i])return;
+  g.st[i]=1;g.open.push(i);sfx.tap();
+  if(g.open.length===2){
+    g.moves++;var a=g.open[0],b=g.open[1];
+    if(g.c[a]===g.c[b]){g.st[a]=g.st[b]=2;g.matched++;g.open=[];sfx.buy();if(g.matched===6)setTimeout(function(){endMem(g)},500)}
+    else{g.lock=true;setTimeout(function(){g.st[a]=g.st[b]=0;g.open=[];g.lock=false;memPaint()},700)}
+  }
+  memPaint();
+}
+function endMem(g){
+  if(ui.mem!==g)return;ui.mem=null;
+  var rew=Math.round(Math.max(1,20-g.moves)*1500*(1+rankIdx()*.5));
+  gain(rew);S.dEarned+=rew;addXP(30);addEXP(20);
+  openModal('<div class="center"><div class="bigico">'+ico('trophy',38)+'</div><h3>'+g.moves+' urinishda topdingiz</h3><div class="rew">'+coinI(34)+'+'+fmt(rew)+'</div><button class="btn" data-act="close">Zo\'r</button></div>',null);
+  sfx.claim();render();
+}
+
+/* ----- ulashish va telegram ----- */
+function shareGame(){
+  var url=location.href.split('#')[0],txt="Hamster Empire o'yinini sinab ko'ring! Mening kodim: "+S.ref;
+  var link='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(txt);
+  try{if(tg&&tg.openTelegramLink){tg.openTelegramLink(link);return}}catch(e){}
+  var w=null;try{w=window.open(link,'_blank')}catch(e){}
+  if(!w)copyText(url+' '+txt);
+}
+function initTg(){
+  if(ui.tgOk)return;
+  var w=window.Telegram&&window.Telegram.WebApp;if(!w)return;
+  tg=w;ui.tgOk=true;
+  try{tg.ready();tg.expand();if(tg.setHeaderColor)tg.setHeaderColor('#100f0c');if(tg.setBackgroundColor)tg.setBackgroundColor('#100f0c')}catch(e){}
+  try{var u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&u.first_name&&S.name==='Hamster')S.name=u.first_name.slice(0,14)}catch(e){}
+}
+function ripple(x,y){
+  if(RM||el.fx.childElementCount>50)return;
+  var e=document.createElement('div');e.className='rip';e.style.left=x+'px';e.style.top=y+'px';el.fx.appendChild(e);
+  var a=e.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:.7},{transform:'translate(-50%,-50%) scale(1.5)',opacity:0}],{duration:420,easing:'ease-out'});
+  a.onfinish=function(){e.remove()};
+}
+
+/* ========== EVENTLAR ========== */
+var EVD={
+d1:{n:"Tezlik kuni",ic:'bolt',d:"Bugun har bosish x2 tanga beradi.",b:{tap:2},amb:'',th:['#07131b','#0f1f2b','#162b3a','#25465c','#0d4d6e','#4fd6ff','#2ad4ff','#7a8bff','#e6fbff','#2a7bff','#1d4a6b','#0a2236']},
+d2:{n:"Daromad kuni",ic:'chart',d:"Soatlik daromad 50% ga oshadi.",b:{hour:1.5},amb:'',th:['#08140d','#10201a','#172d24','#27483a','#145a34','#63d99a','#3fd49a','#a9f06a','#e9ffd0','#1fa56a','#1d5a40','#0b2a1e']},
+d3:{n:"Energiya kuni",ic:'battery',d:"Energiya 3 barobar tez tiklanadi va sig'im 50% ko'p.",b:{regen:3,cap:1.5},amb:'',th:['#150f07','#211810','#2d2116','#4a3722','#6a3d0a','#ffb13d','#ff9a1f','#ffd23d','#fff0b0','#ff6a1f','#5a3a14','#26160a']},
+d4:{n:"Chegirma kuni",ic:'gift',d:"Kartalar va do'kon narxlari 25% arzon.",b:{disc:.25},amb:'',th:['#120a1a','#1d1228','#291a39','#46295e','#52217a','#c58bff','#a07bff','#ff7ad1','#f0dcff','#6a3bff','#3f2670','#1b0f33']},
+d5:{n:"Oltin yomg'ir",ic:'coin',d:"Oltin tangalar 3 barobar tez chiqadi va 2 barobar katta.",b:{gf:3,gm:2},amb:'coin',th:['#16120a','#221c10','#2f2716','#54441f','#6e5410','#ffd23d','#ffc83d','#fff2a0','#ffffff','#ff9a1f','#5a4812','#2a2208']},
+d6:{n:"Super XP kuni",ic:'star',d:"Pass XP va Event XP 2 barobar.",b:{xp:2,exp:2},amb:'',th:['#180a10','#26121b','#331a26','#5a2a3e','#701a36','#ff6b8a','#ff4d6d','#ffb0c4','#fff0f4','#c2255c','#5e2036','#2a0c16']},
+d0:{n:"Omad kuni",ic:'target',d:"Qo'shimcha bepul g'ildirak, kombo x2 va oltin tanga x2.",b:{spins:1,combo:2,gm:2},amb:'',th:['#081516','#102224','#17302f','#27504e','#0d5c5a','#5ff0d8','#2fe0c4','#7ab8ff','#e0fffa','#1f9aa8','#1c5a58','#092a2a']},
+ny:{n:"Yangi yil",ic:'snow',mega:1,dt:"1 dekabr – 1 yanvar",d:"Yangi yil MEGA eventi! Hamma narsa kuchli: bosish x3, daromad x2, narxlar -30%.",b:{tap:3,hour:2,regen:2,cap:1.5,disc:.3,xp:2,exp:2,gf:2,gm:2,combo:2,spins:2},amb:'snow',th:['#0a1224','#111d38','#182a4d','#27406e','#1d4a8a','#9fd8ff','#7fd0ff','#ffffff','#ff5a6e','#ffd23d','#264a86','#0e1f45']},
+vh:{n:"Vatan himoyachilari kuni",ic:'shield',mega:1,dt:"13–14 yanvar",d:"Vatan himoyachilari kuni MEGA eventi.",b:{tap:2,hour:1.5,xp:1.5,exp:2,gf:2,gm:2,disc:.2,spins:1,combo:2},amb:'star',th:['#0b140c','#142018','#1c2d20','#31503a','#2f5a1a','#8be36a','#5fcf4a','#e9ffd0','#ffd23d','#2f8a3a','#285a2c','#0f2a14']},
+mart8:{n:"8-mart bayrami",ic:'heart',mega:1,dt:"7–8 mart",d:"8-mart MEGA eventi: daromad x2, tiklanish x2.",b:{hour:2,regen:2,disc:.25,spins:2,xp:2,exp:2,gm:2},amb:'petal',th:['#1a0d14','#291621','#37202e','#5e3550','#7a2a55','#ff9bd0','#ff7ab8','#ffd0e8','#ffffff','#c25acb','#6a2f55','#2d1020']},
+nv:{n:"Navro'z bayrami",ic:'flame',mega:1,dt:"19–23 mart",d:"Navro'z MEGA eventi: bahor kuchi hamma yerda!",b:{tap:2,hour:1.5,cap:1.5,regen:2,disc:.3,xp:2,exp:2,spins:2,combo:2,gf:2,gm:2},amb:'petal',th:['#0c1608','#16240f','#203318','#38552a','#3f6e12','#d4f25a','#a6e04a','#ffe45a','#ffffff','#3fb34a','#3a6a22','#15300c']},
+mus:{n:"Mustaqillik kuni",ic:'globe',mega:1,dt:"30 avgust – 2 sentyabr",d:"Mustaqillik MEGA eventi: bosish x2, daromad x2.",b:{tap:2,hour:2,disc:.25,xp:2,exp:2,spins:2,gm:2,gf:2},amb:'star',th:['#07141d','#10212d','#182f3e','#285068','#0e5a7a','#6ee0ff','#4fd0ff','#ffffff','#63d99a','#2a7bff','#1d5a78','#0a2a3e']},
+ust:{n:"Ustozlar kuni",ic:'trophy',mega:1,dt:"30 sentyabr – 1 oktyabr",d:"Ustozlar kuni MEGA eventi: XP x3.",b:{xp:3,exp:3,hour:1.5,disc:.2,spins:1,combo:2},amb:'star',th:['#1a1208','#28190f','#36241a','#5a3d28','#7a4a14','#ffc070','#ffb13d','#ffe0a0','#ffffff','#e0662a','#5e3a1a','#2a1a0a']}
+};
+var MEGA=[{id:'ny',f:1201,t:101},{id:'vh',f:113,t:114},{id:'mart8',f:307,t:308},{id:'nv',f:319,t:323},{id:'mus',f:830,t:902},{id:'ust',f:930,t:1001}];
+var EVORDER=['ny','vh','mart8','nv','mus','ust','d1','d2','d3','d4','d5','d6','d0'];
+var DAYN=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+var EVDEF={tap:1,hour:1,regen:1,cap:1,disc:0,xp:1,exp:1,gf:1,gm:1,combo:1,spins:0};
+function evMD(d){return (d.getMonth()+1)*100+d.getDate()}
+function inMega(m,d){var md=evMD(d);return m.f<=m.t?(md>=m.f&&md<=m.t):(md>=m.f||md<=m.t)}
+function curEv(){
+  var now=Date.now();
+  if(ui.ev&&now-ui.evT<1000&&ui.evF===S.evForce)return ui.ev;
+  var d=new Date(),id=null,mm=null;
+  if(S.evForce&&EVD[S.evForce])id=S.evForce;
+  else{for(var i=0;i<MEGA.length;i++)if(inMega(MEGA[i],d)){id=MEGA[i].id;break}if(!id)id='d'+d.getDay()}
+  MEGA.forEach(function(x){if(x.id===id)mm=x});
+  var end;
+  if(mm){end=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();for(var k=1;k<=40;k++){var nd=new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);if(!inMega(mm,nd)){end=nd.getTime();break}}if(!inMega(mm,d))end=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()}
+  else end=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();
+  var b=EVD[id];
+  ui.ev={id:id,n:b.n,ic:b.ic,d:b.d,b:b.b,th:b.th,amb:b.amb,mega:!!b.mega,end:end,forced:!!S.evForce};
+  ui.evT=now;ui.evF=S.evForce;return ui.ev;
+}
+function evB(k){var v=curEv().b[k];return v==null?EVDEF[k]:v}
+function bonusList(b){
+  var L=[],N={tap:"Bosish x",hour:"Daromad x",regen:"Tiklanish x",cap:"Energiya sig'imi x",xp:"Pass XP x",exp:"Event XP x",gm:"Oltin mukofot x",combo:"Kombo x",gf:"Oltin tanga tezligi x"};
+  ['tap','hour','regen','cap','xp','exp','gf','gm','combo'].forEach(function(k){if(b[k])L.push(N[k]+b[k])});
+  if(b.disc)L.push("Narxlar -"+Math.round(b.disc*100)+"%");
+  if(b.spins)L.push("+"+b.spins+" bepul g'ildirak");
+  return L;
+}
+function evShort(e){return bonusList(e.b).slice(0,2).join(' · ')}
+function freeSpins(){return 1+evB('spins')}
+function setAmbient(type,col){
+  var a=el.ambient;if(!a)return;a.innerHTML='';
+  if(!type||RM)return;
+  var n=type==='snow'?30:18;
+  for(var i=0;i<n;i++){
+    var p=document.createElement('i'),sz=type==='snow'?3+Math.random()*6:8+Math.random()*8;
+    p.className='amb a-'+type;
+    p.style.cssText='left:'+(Math.random()*100)+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+(7+Math.random()*9)+'s;animation-delay:-'+(Math.random()*16)+'s;--dx:'+((Math.random()-.5)*80)+'px;opacity:'+(.35+Math.random()*.5);
+    a.appendChild(p);
+  }
+}
+function applyTheme(){
+  var e=curEv();if(ui.thId===e.id)return;ui.thId=e.id;
+  var t=e.th,r=document.documentElement.style,names=['--bg','--s1','--s2','--line','--glow','--evc','--rc1','--rc2','--rc3','--rc4','--ri1','--ri2'];
+  names.forEach(function(n,i){r.setProperty(n,t[i])});
+  r.setProperty('--rg',hex2rgba(t[5],.38));
+  document.body.dataset.ev=e.id;
+  setAmbient(e.amb,t[5]);
+  if(el.evIco){el.evIco.innerHTML=ico(e.ic,22);el.evName.textContent=(e.mega?'MEGA · ':'')+e.n;el.evBar.classList.toggle('mega',e.mega)}
+  if(el.hamster)drawHamster();
+}
+function eqView(){var q=Object.assign({},S.eq);if(curEv().id==='ny'&&!q.hat)q.hat='santa';return q}
+function evTasks(){
+  var m=curEv().mega,sc=(1+rankIdx()*.8)*(m?2:1),L=[
+  {id:'e1',g:m?600:300,t:(m?600:300)+" marta bos",c:function(){return S.dTaps},r:Math.round(3000*sc)},
+  {id:'e2',g:m?40000:15000,t:fmtC(m?40000:15000)+" tanga top",c:function(){return S.dEarned},r:Math.round(4000*sc)},
+  {id:'e3',g:m?5:3,t:(m?5:3)+" ta yangilanish ol",c:function(){return S.dUpg},r:Math.round(3500*sc)}];
+  if(m){L.push({id:'e4',g:2,t:"2 ta oltin tanga yig'",c:function(){return S.dGold},r:Math.round(4000*sc)});
+    L.push({id:'e5',g:1,t:"G'ildirakni aylantir",c:function(){return S.dWheel>0?1:0},r:Math.round(3000*sc)})}
+  return L;
+}
+function evClaimable(){var n=S.egDay===todayKey()?0:1;evTasks().forEach(function(t){if(!S.etc[t.id]&&t.c()>=t.g)n++});return n}
+function evClaim(id){
+  var t=null;evTasks().forEach(function(x){if(x.id===id)t=x});
+  if(!t||S.etc[id]||t.c()<t.g)return;
+  S.etc[id]=1;gain(t.r);addEXP(60);addXP(20);sfx.claim();toast("Event vazifasi: +"+fmt(t.r),'gold');render();if(ui.re===eventSheet)eventSheet();
+}
+function evGift(){
+  var t=todayKey();if(S.egDay===t)return;S.egDay=t;
+  var m=curEv().mega,r=Math.round(4000*(1+rankIdx()*.8)*(m?4:1));
+  gain(r);addEXP(100);
+  if(m){S.tickets+=2;S.energy=maxE()}
+  sfx.claim();buzz(30);toast("Event sovg'asi: +"+fmt(r)+(m?" va 2 bilet":""),'gold');render();eventSheet();
+}
+function evrow(t){
+  var cur=Math.min(t.c(),t.g),done=!!S.etc[t.id],can=!done&&cur>=t.g;
+  return '<div class="mis"><div class="mi-body"><b>'+t.t+'</b><div class="bar"><i style="width:'+(cur/t.g*100)+'%"></i></div><small>'+fmtC(cur)+' / '+fmtC(t.g)+' · +60 Event XP</small></div><button class="btn sm '+(can?'green':'ghost')+'" data-act="evclaim" data-id="'+t.id+'" '+(can?'':'disabled')+'>'+(done?ico('check',16):coinI(16)+fmtC(t.r))+'</button></div>';
+}
+function evBox(){
+  var e=curEv(),n=evClaimable();
+  return '<button class="evbar'+(e.mega?' mega':'')+'" data-act="event"><span class="evi">'+ico(e.ic,22)+'</span><span class="evt"><b>'+(e.mega?'MEGA · ':'')+e.n+'</b><small>'+evShort(e)+'</small></span>'+(n?'<span class="cnt">'+n+'</span>':'<span class="evgo">›</span>')+'</button>';
+}
+function eventSheet(){
+  var e=curEv(),got=S.egDay===todayKey();
+  var h='<div class="shead"><div class="evi big">'+ico(e.ic,34)+'</div>'+closeBtn()+'</div>';
+  h+='<div><div class="note" style="color:var(--evc)">'+(e.mega?'MEGA EVENT':'KUNLIK EVENT')+(e.forced?' · qo\'lda tanlangan':'')+'</div><h3>'+e.n+'</h3></div><p class="note" style="margin:0">'+e.d+'</p>';
+  h+='<div class="evchips">'+bonusList(e.b).map(function(t){return '<span>'+t+'</span>'}).join('')+'</div>';
+  h+='<div class="box row" style="padding:10px 12px"><span>Tugashiga</span><b id="evTxt">'+fmtLeft(e.end-Date.now())+'</b></div>';
+  h+='<button class="btn '+(got?'ghost':'green')+'" data-act="evgift" '+(got?'disabled':'')+'>'+(got?'Bugungi sovg\'a olingan':ico('gift',20)+'Event sovg\'asini olish')+'</button>';
+  h+='<div class="h2">Event vazifalari</div><div class="list">'+evTasks().map(evrow).join('')+'</div>';
+  h+='<button class="btn ghost" data-act="pass">'+ico('flame',20)+'Event Pass</button>';
+  h+='<div class="h2">Eventlar jadvali</div><div class="box">';
+  for(var i=1;i<=7;i++){var di=i%7,id='d'+di;h+='<div class="row"><span style="color:'+(e.id===id?'var(--evc)':'')+'">'+DAYN[di]+'</span><b>'+EVD[id].n+'</b></div>'}
+  MEGA.forEach(function(m){h+='<div class="row"><span>'+EVD[m.id].dt+'</span><b style="color:var(--evc)">'+EVD[m.id].n+'</b></div>'});
+  h+='</div><div class="note">Mega event kunlik eventni almashtiradi.</div>';
+  openModal(h,eventSheet);
+}
+
+/* ========== PASSLAR ========== */
+var PD={
+r:{id:'r',n:"Royale Pass",max:30,step:100,ic:'trophy',col:'var(--gold)'},
+e:{id:'e',n:"Event Pass",max:30,step:90,ic:'flame',col:'var(--ember)'},
+p:{id:'p',n:"Premium Pass",max:50,step:130,ic:'crown',col:'var(--violet)'}
+};
+var PASS_MAX=30,PASS_STEP=100;
+function pxp(p){return p==='r'?S.xr:p==='e'?S.xe:S.xr+S.xe}
+function plv(p){var d=PD[p];return Math.min(d.max,Math.floor(pxp(p)/d.step))}
+function passXP(){return S.xr}
+function passLevel(){return plv('r')}
+function hasPrem(){return !!(S.prem||S.role)}
+function addXP(n){S.xr+=n*evB('xp')}
+function addEXP(n){S.xe+=n*evB('exp')}
+function pcan(p,l){return plv(p)>=l&&!S.pc[p][l]&&(p!=='p'||hasPrem())}
+function pavail(p){var n=0;for(var l=1;l<=PD[p].max;l++)if(pcan(p,l))n++;return n}
+function passAvail(){return pavail('r')+pavail('e')+pavail('p')}
+var PSP={
+r:{10:{k:'k',v:2},20:{k:'p',id:'chik'},25:{k:'t',v:120},30:{k:'s',id:'grey'}},
+e:{10:{k:'p',id:'sekin'},15:{k:'o',id:'snowscarf'},20:{k:'k',v:3},30:{k:'o',id:'santa'}},
+p:{10:{k:'p',id:'mitti'},20:{k:'o',id:'starshades'},25:{k:'k',v:5},30:{k:'p',id:'qizil'},35:{k:'t',v:300},40:{k:'p',id:'burgut'},50:{k:'s',id:'gold'}}
+};
+function prew(p,l){
+  var s=PSP[p][l];if(s)return s;
+  var m=l%5;
+  if(m===0)return {k:'k',v:p==='p'?2:1};
+  if(m===2)return {k:'t',v:p==='p'?90:45};
+  if(m===4)return {k:'e'};
+  var base=p==='r'?1500+l*300:p==='e'?1200+l*260:4000+l*700;
+  return {k:'c',v:Math.round(base*(1+rankIdx()*.7)/100)*100};
+}
+function rlab(r){
+  if(r.k==='c')return {i:coinI(18),t:fmt(r.v)+' tanga'};
+  if(r.k==='k')return {i:ico('star',18),t:r.v+' omad bileti'};
+  if(r.k==='t')return {i:ico('rocket',18),t:'Turbo '+r.v+' soniya'};
+  if(r.k==='e')return {i:ico('battery',18),t:"Energiya to'ladi"};
+  if(r.k==='o')return {i:ico('crown',18),t:'Kiyim: '+OBY[r.id].n};
+  if(r.k==='s')return {i:ico('user',18),t:'Rang: '+SKBY[r.id].n};
+  return {i:ico('heart',18),t:'Hayvon: '+PBY[r.id].n};
+}
+function giveRew(r){
+  var fb=25000*(1+rankIdx());
+  if(r.k==='c')gain(r.v);
+  else if(r.k==='k')S.tickets+=r.v;
+  else if(r.k==='t')S.turboUntil=Math.max(Date.now(),S.turboUntil)+r.v*1000;
+  else if(r.k==='e')S.energy=maxE();
+  else if(r.k==='o'){if(S.owned[r.id])gain(fb);else{S.owned[r.id]=true;var o=OBY[r.id];if(!S.eq[o.slot])S.eq[o.slot]=r.id;drawHamster()}}
+  else if(r.k==='s'){if(S.skins[r.id])gain(fb);else S.skins[r.id]=true}
+  else if(r.k==='p'){var l=S.pets[r.id]||0;if(l>=PMAX)gain(fb);else{S.pets[r.id]=l+1;if(!S.pet){S.pet=r.id;drawPet()}}}
+}
+function claimPass(p,l){
+  if(p==='p'&&!hasPrem()){toast("Premium Pass kerak",'bad');sfx.err();return}
+  if(!pcan(p,l))return;
+  S.pc[p][l]=true;giveRew(prew(p,l));sfx.claim();buzz(20);
+  render();if(ui.re===passSheet)passSheet();
+}
+function claimAll(p){
+  var n=0;for(var l=1;l<=PD[p].max;l++)if(pcan(p,l)){S.pc[p][l]=true;giveRew(prew(p,l));n++}
+  if(n){sfx.claim();buzz(30);toast(n+" ta mukofot olindi",'gold')}
+  render();if(ui.re===passSheet)passSheet();
+}
+function passSheet(){
+  var p=ui.ptab||'r',d=PD[p],lv=plv(p),xp=pxp(p),into=lv>=d.max?d.step:xp-lv*d.step,was=modalOpen()&&ui.re===passSheet;
+  var h='<div class="shead"><h3>Mavsum yo\'li</h3>'+closeBtn()+'</div>';
+  h+='<div class="seg s3">'+['r','e','p'].map(function(k){var n=pavail(k);return '<button data-act="ptab" data-v="'+k+'" class="'+(p===k?'on':'')+'">'+PD[k].n.split(' ')[0]+(n?' <b class="cnt">'+n+'</b>':'')+'</button>'}).join('')+'</div>';
+  h+='<div class="box" style="display:grid;gap:8px"><div class="shead"><div style="display:flex;gap:8px;align-items:center;color:'+d.col+'">'+ico(d.ic,22)+'<b style="color:var(--text)">'+d.n+'</b></div><span class="lvl">'+lv+' / '+d.max+'</span></div>'+
+    '<div class="bar"><i style="width:'+Math.min(100,into/d.step*100).toFixed(1)+'%"></i></div><div class="row" style="padding:0;border:0"><span>'+(lv>=d.max?'Maksimal daraja':fmt(into)+' / '+d.step+' XP')+'</span><span>'+ico('clock',12)+' <b id="pwTxt">'+fmtLeft(msToWeek())+'</b></span></div>'+
+    '<div class="note">'+(p==='r'?"XP: bosish, tanga topish, vazifalar, kombo va mini-o'yinlar.":p==='e'?"Event XP: event vazifalari, bosish, oltin tanga va event sovg'asi.":"Royale va Event XP yig'indisi bilan ochiladi.")+' Hafta oxirida pass yangilanadi, olinmagan mukofotlar yo\'qoladi.</div></div>';
+  if(p==='p'){
+    if(hasPrem())h+='<div class="box note" style="color:var(--green)">'+ico('check',14)+' Premium faol'+(S.role?' (bepul: '+S.role+')':'')+'</div>';
+    else h+='<div class="box" style="display:grid;gap:8px"><b>Premium Pass — 50 daraja</b><div class="note">Eksklyuziv hayvonlar, kiyim va oltin rang. Bir marta olinadi, har hafta yangi mavsumda ishlaydi.</div><button class="btn '+(S.coins<PREM_PRICE?'cant':'')+'" data-price="'+PREM_PRICE+'" data-act="prembuy">'+coinI(18)+fmt(PREM_PRICE)+' — Sotib olish</button><input class="field" id="premIn" maxlength="20" placeholder="PREM-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn ghost" data-act="premcode">Kodni faollashtirish</button></div>';
+  }
+  var av=pavail(p);
+  if(av)h+='<button class="btn green" data-act="claimall" data-v="'+p+'">Hammasini olish ('+av+')</button>';
+  h+='<div class="list">';
+  for(var l=1;l<=d.max;l++){
+    var r=prew(p,l),lb=rlab(r),done=!!S.pc[p][l],can=pcan(p,l),reached=lv>=l;
+    h+='<div class="prow '+(p==='p'?'pp ':'')+(done?'done ':'')+(can?'can ':'')+(l===lv+1?'cur':'')+'"><div class="ln">'+l+'</div><div class="pt">'+lb.i+'<span>'+lb.t+'</span></div>'+
+      (done?'<span class="plock" style="color:var(--green)">'+ico('check',18)+'</span>':can?'<button class="btn sm green" data-act="passclaim" data-p="'+p+'" data-l="'+l+'">Olish</button>':'<span class="plock">'+ico('lock',16)+'</span>')+'</div>';
+  }
+  h+='</div>';
+  openModal(h,passSheet);
+  if(!was){try{var t=el.sheet.querySelector('.prow.can')||el.sheet.querySelector('.prow.cur');if(t)t.scrollIntoView({block:'center'})}catch(e){}}
+}
+function redeemPrem(){
+  var i=document.getElementById('premIn');if(!i)return;
+  var code=i.value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!code)return;
+  var now=Date.now();
+  if(now<ui.lockUntil){sfx.err();toast("Biroz kuting",'bad');return}
+  if(PREMS.indexOf(sha256('pr:'+code))<0){ui.badN++;if(ui.badN>=5){ui.badN=0;ui.lockUntil=now+30000}sfx.err();toast("Premium kodi noto'g'ri",'bad');return}
+  S.prem=true;ui.badN=0;sfx.rank();celebrate("Premium Pass","PREMIUM!");passSheet();render();
+}
+function buyPrem(){
+  if(hasPrem())return;
+  if(!spend(PREM_PRICE))return;
+  S.prem=true;sfx.rank();celebrate("Premium Pass","PREMIUM!");passSheet();render();
+}
+function weekCheck(){
+  var wk=weekKey();if(S.pw===wk)return;
+  var had=!!S.pw;S.pw=wk;S.pc={r:{},e:{},p:{}};S.xr=0;S.xe=0;S.xc=0;S.tapAcc=0;ui.pl=[0,0,0];
+  if(had&&ui.ready)toast("Yangi hafta: passlar yangilandi",'gold');
+}
+function xpTick(){
+  if(!S.xl)S.xl=S.total;
+  var d=S.total-S.xl;S.xl=S.total;
+  if(d>0){S.xc+=d;var st=perHour()/30+100;if(S.xc>=st){var n=Math.min(300,Math.floor(S.xc/st));S.xc-=n*st;if(S.xc>st*5)S.xc=0;addXP(n)}}
+  var L=[plv('r'),plv('e'),plv('p')];
+  if(ui.pl){['r','e','p'].forEach(function(k,i){if(L[i]>ui.pl[i]){toast(PD[k].n+": "+L[i]+"-daraja!",'gold');sfx.claim();if(ui.tab==='earn')render();if(ui.re===passSheet)passSheet()}})}
+  ui.pl=L;
+}
+function tickTimers(){
+  var a=document.getElementById('evTxt');if(a)a.textContent=fmtLeft(curEv().end-Date.now());
+  var b=document.getElementById('pwTxt');if(b)b.textContent=fmtLeft(msToWeek());
+}
+function passBox(){
+  var h='<div class="box" style="display:grid;gap:10px"><div class="shead"><div class="h2" style="margin:0">Mavsum yo\'li</div><span class="lvl">'+ico('clock',12)+' '+fmtLeft(msToWeek())+'</span></div>';
+  ['r','e','p'].forEach(function(k){
+    var d=PD[k],lv=plv(k),xp=pxp(k),pr=lv>=d.max?100:(xp-lv*d.step)/d.step*100,n=pavail(k);
+    h+='<div class="pmini"><div class="pmi" style="color:'+d.col+'">'+ico(d.ic,20)+'</div><div class="pmb"><div class="pmt"><b>'+d.n+'</b><span>'+lv+' / '+d.max+(k==='p'&&!hasPrem()?' · pullik':'')+'</span></div><div class="bar" style="height:7px"><i style="width:'+pr.toFixed(1)+'%"></i></div></div>'+(n?'<span class="cnt">'+n+'</span>':'')+'</div>';
+  });
+  return h+'<button class="btn '+(passAvail()?'green':'ghost')+'" data-act="pass">Passlarni ochish</button></div>';
+}
+
+/* ========== OWNER / ADMIN PANEL ========== */
+function roleUI(){if(el.panelBtn)el.panelBtn.hidden=!S.role}
+function tryPanel(code){
+  var h=sha256('pn:'+code);
+  if(h===PN_O)S.role='owner';else if(h===PN_A)S.role='admin';else return false;
+  sfx.rank();buzz(30);toast(S.role==='owner'?"Owner panel ochildi":"Admin panel ochildi",'gold');
+  save();roleUI();panelSheet();return true;
+}
+function panelLogin(){
+  var i=document.getElementById('pnIn');if(!i)return;
+  var code=i.value.trim().toUpperCase().replace(/\s+/g,''),now=Date.now();
+  if(!code)return;
+  if(now<ui.lockUntil){sfx.err();toast("Biroz kuting",'bad');return}
+  if(!tryPanel(code)){ui.badN++;if(ui.badN>=5){ui.badN=0;ui.lockUntil=now+30000}sfx.err();toast("Kod noto'g'ri",'bad')}
+}
+function panelSheet(){if(S.role==='owner')ownerSheet();else if(S.role==='admin')adminSheet()}
+var OVD=[['tap',"Bosish uchun tanga",'bolt'],['cap',"Energiya sig'imi",'battery'],['regen',"Tiklanish / soniya",'flame'],['hour',"Qo'shimcha soatlik daromad",'coin'],['mult',"Daromad ko'paytirgichi (x)",'star']];
+function ovRows(){
+  var h='<div class="h2">Qo\'lda sozlash</div><div class="note">Qiymat yozing (masalan 500, 50k, 2m) va «Qo\'yish» ni bosing. «Tozalash» oddiy hisobga qaytaradi.</div><div class="list">';
+  OVD.forEach(function(o){
+    var cur=S.ov[o[0]];
+    h+='<div class="box" style="display:grid;gap:8px"><div class="shead"><b style="display:flex;gap:8px;align-items:center">'+ico(o[2],18)+o[1]+'</b><span class="lvl">'+(cur!=null?'qo\'lda: '+fmtC(cur):'avto')+'</span></div><div style="display:flex;gap:8px"><input class="field" id="ov_'+o[0]+'" inputmode="text" autocomplete="off" placeholder="Qiymat" value="'+(cur!=null?cur:'')+'"><button class="btn sm" data-act="ovset" data-v="'+o[0]+'">Qo\'yish</button><button class="btn sm ghost" data-act="ovclr" data-v="'+o[0]+'">Tozalash</button></div></div>';
+  });
+  return h+'</div>';
+}
+function evChips(){
+  return '<div class="h2">Event</div><div class="evchips"><button class="'+(!S.evForce?'on':'')+'" data-act="pnev" data-v="">Avto</button>'+EVORDER.map(function(id){return '<button class="'+(S.evForce===id?'on':'')+'" data-act="pnev" data-v="'+id+'">'+EVD[id].n+'</button>'}).join('')+'</div>';
+}
+function ownerSheet(){
+  var h='<div class="shead"><h3>Owner panel</h3>'+closeBtn()+'</div><div class="note">Bu panel faqat shu qurilmada ishlaydi. Miqdor: 5000, 50k, 2m, 3b.</div>';
+  h+='<input class="field" id="pnAmt" value="'+(ui.pnAmt||'1m')+'" autocomplete="off">';
+  h+='<div class="pgrid"><button class="btn" data-act="pn" data-v="coins">+ Tanga</button><button class="btn" data-act="pn" data-v="tickets">+ Bilet</button><button class="btn" data-act="pn" data-v="xp">+ Royale XP</button><button class="btn" data-act="pn" data-v="exp">+ Event XP</button></div>';
+  h+=ovRows();
+  h+=evChips();
+  h+='<div class="h2">Boshqaruv</div><div class="pgrid">'+
+    '<button class="btn ghost" data-act="pn" data-v="prem">Premium: '+(S.prem?'o\'chirish':'berish')+'</button>'+
+    '<button class="btn ghost" data-act="pn" data-v="week">Hafta yangilash</button>'+
+    '<button class="btn ghost" data-act="pn" data-v="maxp">Passlarni to\'ldirish</button>'+
+    '<button class="btn ghost" data-act="pn" data-v="unlock">Hammasini ochish</button>'+
+    '<button class="btn ghost" data-act="pn" data-v="dl">Kunlik limitlar</button>'+
+    '<button class="btn ghost" data-act="pn" data-v="energy">Energiya to\'ldirish</button>'+
+    '<button class="btn danger" data-act="pn" data-v="wipe">'+(ui.pnArm?'Aniqmi? Qayta bosing':'Progressni o\'chirish')+'</button>'+
+    '<button class="btn ghost" data-act="pnout">Rolni o\'chirish</button></div>';
+  openModal(h,ownerSheet);
+}
+function adminSheet(){
+  var e=curEv();
+  var h='<div class="shead"><h3>Admin panel</h3>'+closeBtn()+'</div><div class="note">Admin: bepul Premium, event ko\'rish va sozlash. Panel faqat shu qurilmada ishlaydi.</div>';
+  h+=ovRows();
+  h+=evChips();
+  h+='<div class="h2">Boshqaruv</div><div class="pgrid"><button class="btn ghost" data-act="pn" data-v="dl">Kunlik limitlar</button><button class="btn ghost" data-act="pn" data-v="energy">Energiya to\'ldirish</button><button class="btn ghost" data-act="pnout">Rolni o\'chirish</button></div>';
+  var rows=[["Event",e.n],["Hafta",S.pw],["Royale XP",Math.floor(S.xr)],["Event XP",Math.floor(S.xe)],["Jami topilgan",fmt(S.total)],["Bosish uchun",fmt(tapVal())],["Soatiga",fmt(perHour())],["Sig'im",fmt(maxE())],["Bosishlar",fmt(S.taps)]];
+  h+='<div class="h2">Statistika</div><div class="box">'+rows.map(function(r){return '<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join('')+'</div>';
+  openModal(h,adminSheet);
+}
+function pnDo(v){
+  var n=parseAmt(ui.pnAmt||'1m');
+  if(v==='coins'||v==='tickets'||v==='xp'||v==='exp'){
+    if(n<=0){toast("Miqdorni to'g'ri yozing",'bad');return}
+    if(v==='coins')gain(n);else if(v==='tickets')S.tickets+=Math.min(n,1e6);else if(v==='xp')S.xr+=n;else S.xe+=n;
+    toast("+"+fmt(n)+" "+({coins:'tanga',tickets:'bilet',xp:'Royale XP',exp:'Event XP'})[v],'ok');
+  }else if(v==='prem'){S.prem=!S.prem;toast(S.prem?"Premium berildi":"Premium olindi",'ok')}
+  else if(v==='week'){S.pw='';weekCheck();toast("Passlar yangilandi",'ok')}
+  else if(v==='maxp'){S.xr=6500;S.xe=6500;toast("Passlar to'ldirildi",'ok')}
+  else if(v==='unlock'){OUTFITS.forEach(function(o){S.owned[o.id]=true});SKINS.forEach(function(k){S.skins[k.id]=true});PETS.forEach(function(p){S.pets[p.id]=PMAX});if(!S.pet)S.pet='chik';drawPet();drawHamster();toast("Hammasi ochildi",'ok')}
+  else if(v==='dl'){S.dTurbo=S.dFull=S.dMini=S.dMem=S.dWheel=0;Object.keys(S.claimed).forEach(function(k){if(k.charAt(0)==='d')delete S.claimed[k]});S.etc={};S.egDay='';S.combo=null;ensureCombo();toast("Kunlik limitlar tiklandi",'ok')}
+  else if(v==='energy'){S.energy=maxE();toast("Energiya to'ldi",'ok')}
+  else if(v==='wipe'){
+    if(!ui.pnArm){ui.pnArm=1;setTimeout(function(){ui.pnArm=0;if(ui.re===ownerSheet)ownerSheet()},4000);ownerSheet();return}
+    ui.pnArm=0;var rl=S.role,pm=S.prem;S=def();S.role=rl;S.prem=pm;S.rankSeen=0;newLogin(todayKey());save();shown=0;drawHamster();drawPet();toast("Progress o'chirildi",'ok');
+  }
+  sfx.claim();render();panelSheet();
+}
+function ovSet(k){
+  var i=document.getElementById('ov_'+k);if(!i)return;
+  var n=k==='mult'?parseFloat(String(i.value).replace(',','.')):parseAmt(i.value);
+  if(!(n>=0)||isNaN(n)){toast("Qiymatni to'g'ri yozing",'bad');return}
+  if(k==='mult')n=Math.min(n,1e6);
+  S.ov[k]=n;
+  if(k==='cap'&&S.energy>maxE())S.energy=maxE();
+  sfx.buy();toast("Qo'lda qiymat o'rnatildi",'ok');render();panelSheet();
+}
+function ovClr(k){delete S.ov[k];sfx.click();toast("Avtomatik hisobga qaytdi",'ok');render();panelSheet()}
+
+
 /* ---------- game loop ---------- */
 function newLogin(t){
   if(S.lastLogin===t)return;
@@ -1214,11 +1827,13 @@ function newLogin(t){
   S.lastLogin=t;S.loginPending=true;
 }
 function dayCheck(){
+  weekCheck();
   var t=todayKey();
   if(S.day===t)return;
-  S.day=t;S.dTaps=S.dUpg=S.dEarned=S.dTurbo=S.dFull=S.dCards=0;S.dMini=0;S.dWheel=0;ensureCombo();
+  S.day=t;S.dTaps=S.dUpg=S.dEarned=S.dTurbo=S.dFull=S.dCards=0;S.dMini=0;S.dWheel=0;S.dMem=0;S.dGold=0;S.etc={};ui.evT=0;ensureCombo();if(ui.ready&&ui.tab==='mine')render();
   Object.keys(S.claimed).forEach(function(k){if(k.charAt(0)==='d')delete S.claimed[k]});
   newLogin(t);
+  if(ui.ready)toast("Bugungi event: "+curEv().n,'gold');
   if(ui.ready&&S.loginPending){pushModal(loginSheet);render()}
 }
 function applyOffline(gap){
@@ -1252,9 +1867,11 @@ function tick(){
   }
   S.lastSeen=now;
   if(S.energy>maxE())S.energy=maxE();
-  checkRank();checkAch();
+  checkRank();checkAch();applyTheme();xpTick();
   if(ui.gold&&now>ui.gold.until)removeGold();
   else if(!ui.gold&&ui.tab==='exchange'&&!modalOpen()&&now>ui.nextGold)spawnGold();
+  if(ui.tab==='mine'&&ui.cat==='lim'&&ui.mine==='cards'){var lt=document.getElementById('limTxt');if(lt)lt.textContent=fmtHMS(msToMidnight())}
+  tickTimers();
   var cn=cdCount();
   if(cn!==ui.cdN){ui.cdN=cn;if(ui.tab==='mine')render()}
   if(ui.cdId){
@@ -1294,11 +1911,12 @@ function paint(ts){
     var on=turboOn();
     if(cache.turbo!==on){cache.turbo=on;el.ring.classList.toggle('turbo',on);el.turboChip.classList.toggle('on',on)}
     if(on)setT('tchip',el.turboChip,'TURBO x5 · '+Math.ceil((S.turboUntil-Date.now())/1000)+'s');
+    var ev=curEv();setT('evSub',el.evSub,evShort(ev)+' · '+fmtLeft(ev.end-Date.now()));
   }else{
     $$('.js-bal').forEach(function(n){n.textContent=b});
   }
   setT('hName',el.hName,S.name);
-  setT('hRank',el.hRank,RANKS[rankIdx()][0]+' · '+fmt(airPoints())+' ball');
+  setT('hRank',el.hRank,RANKS[rankIdx()][0]+' · '+fmt(airPoints())+' ball'+(S.role?' · '+S.role.toUpperCase():''));
   setT('hHour',el.hHour,'+'+fmtC(perHour()));
   requestAnimationFrame(paint);
 }
@@ -1334,6 +1952,30 @@ function act(a,d,b){
       if(rm>0&&spend(Math.ceil(rm/1000)*25)){delete S.cd[d.id];sfx.buy();toast("Karta tayyor",'ok');render();refreshModal()}
       break;
     case 'mini':miniSheet();break;
+    case 'limbuy':buyLim(d.id);break;
+    case 'petbuy':buyPet(d.id);break;
+    case 'petuse':usePet(d.id);break;
+    case 'skin':actSkin(d.id);break;
+    case 'pass':passSheet();break;
+    case 'passclaim':claimPass(d.p,+d.l);break;
+    case 'claimall':claimAll(d.v);break;
+    case 'ptab':ui.ptab=d.v;passSheet();break;
+    case 'prembuy':buyPrem();break;
+    case 'premcode':redeemPrem();break;
+    case 'event':eventSheet();break;
+    case 'evclaim':evClaim(d.id);break;
+    case 'evgift':evGift();break;
+    case 'panel':panelSheet();break;
+    case 'pn':pnDo(d.v);break;
+    case 'pnev':S.evForce=d.v;ui.evT=0;ui.thId='';applyTheme();render();panelSheet();break;
+    case 'ovset':ovSet(d.v);break;
+    case 'ovclr':ovClr(d.v);break;
+    case 'pnlogin':panelLogin();break;
+    case 'pnout':S.role='';roleUI();closeModal();toast("Rol o'chirildi",'ok');break;
+    case 'mem':memSheet();break;
+    case 'memstart':startMem();break;
+    case 'memflip':memFlip(+d.i);break;
+    case 'share':shareGame();break;
     case 'wheel':wheelSheet();break;
     case 'spin':doSpin();break;
     case 'promo':promoSheet();break;
@@ -1349,7 +1991,7 @@ function act(a,d,b){
     case 'close':closeModal();break;
     case 'reset':
       if(!resetArm){resetArm=1;settingsSheet();setTimeout(function(){if(resetArm){resetArm=0;if(modalOpen()&&ui.re===settingsSheet)settingsSheet()}},4000)}
-      else{resetArm=0;S=def();S.rankSeen=0;newLogin(todayKey());save();shown=0;drawHamster();closeModal();ui.tab='exchange';go('exchange');toast("Yangi o'yin boshlandi",'ok')}
+      else{resetArm=0;var rl=S.role,pm=S.prem;S=def();S.role=rl;S.prem=pm;S.rankSeen=0;newLogin(todayKey());save();shown=0;drawHamster();closeModal();ui.tab='exchange';go('exchange');toast("Yangi o'yin boshlandi",'ok')}
       break;
   }
 }
@@ -1364,9 +2006,12 @@ function bind(){
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&modalOpen())closeModal();
     if(e.key==='Enter'&&e.target&&e.target.id==='promoIn')redeem();
+    if(e.key==='Enter'&&e.target&&e.target.id==='premIn')redeemPrem();
+    if(e.key==='Enter'&&e.target&&e.target.id==='pnIn')panelLogin();
   });
   document.addEventListener('input',function(e){
     if(e.target.id==='nameIn'){S.name=(e.target.value.trim().slice(0,14))||'Hamster'}
+    if(e.target.id==='pnAmt')ui.pnAmt=e.target.value;
   });
   el.ring.addEventListener('pointerdown',function(e){e.preventDefault();doTap(e.clientX,e.clientY)});
   el.ring.addEventListener('contextmenu',function(e){e.preventDefault()});
@@ -1376,7 +2021,7 @@ function bind(){
 
 /* ---------- init ---------- */
 function init(){
-  ['ava','hamster','ring','tilt','energy','toasts','fx','modal','sheet','nav','rankDot','turboChip'].forEach(function(id){el[id]=document.getElementById(id)});
+  ['ava','hamster','ring','tilt','energy','toasts','fx','modal','sheet','nav','rankDot','turboChip','petSlot','ambient','evBar','evIco','evName','evSub','evCnt','panelBtn'].forEach(function(id){el[id]=document.getElementById(id)});
   el.bal=document.createElement('b');
   el.balWrap=document.getElementById('balWrap');
   el.balWrap.innerHTML=coinI(44);el.balWrap.appendChild(el.bal);
@@ -1391,9 +2036,8 @@ function init(){
   $('#sTap').parentNode.querySelector('small');
   buildNav();bind();
 
-  var tgName=null;
-  try{tgName=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name}catch(e){}
-  if(tgName&&S.name==='Hamster')S.name=String(tgName).slice(0,14);
+  initTg();
+  window.addEventListener('load',initTg);
 
   S.day=S.day||todayKey();
   newLogin(todayKey());
@@ -1402,7 +2046,7 @@ function init(){
   shown=S.coins;
   ensureCombo();
   if(!S.eqInit){S.eqInit=1;autoEquip()}
-  drawHamster();
+  weekCheck();roleUI();if(!S.xl)S.xl=S.total;ui.pl=[plv('r'),plv('e'),plv('p')];applyTheme();drawHamster();
   $$('.stat b').forEach(function(n){n.dataset.k=1});
   go('exchange');
   tick();

@@ -1,6 +1,6 @@
 /* Hamster Empire service worker.
    Yangi versiya chiqarganda VERSION qiymatini oshiring, shunda eski kesh tozalanadi. */
-const VERSION = 'hamster-empire-v1';
+const VERSION = 'hamster-empire-v3';
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
